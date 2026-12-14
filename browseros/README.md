@@ -1,13 +1,23 @@
 # rusty-teams on BrowserOS
 
 This branch (`browseros`) builds the app for BrowserOS, the Linux-like OS that runs inside a web page
-(`wasm32-browseros-linux-musl`, see Progate/packages `packages/browser-teams`). Only `--demo` is meant to run
-there: it never talks to Microsoft Teams, and calling, camera, microphone and screen sharing are stand-ins.
+(`wasm32-browseros-linux-musl`, see Progate/packages `packages/browser-teams`). It never talks to
+Microsoft: it talks to a Teams-compatible server instead (see "Server" below), and calling, camera, microphone
+and screen sharing are stand-ins.
 
 The target reports `target_os = "linux"`, `target_env = "musl"`, `target_family = "unix"` and `"wasm"`,
 `target_arch = "wasm32"`, `target_vendor = "browseros"`. Crates that read `target_family = "wasm"` or
 `target_arch = "wasm32"` as "a web page" are narrowed to `not(target_vendor = "browseros")`, so the target
 takes their Linux paths.
+
+## Server
+
+`crates/session/src/server.rs`. Every request to a Microsoft host keeps its path and query and goes to
+`TEAMS_SERVER` (default `http://127.0.0.1:8100`); plain HTTP is allowed there. The push socket (Trouter's
+socket.io framing) goes to the same server over `ws://`. There is no sign-in: `ServerTransport` stands where the
+signed-in web app would be and answers every token script with a placeholder JWT, which the server does not
+check. `--demo`, `--personal` and `--endpoint` are ignored, and the store lives in memory, so the server is the
+only copy of the chats.
 
 ## Window and drawing
 
