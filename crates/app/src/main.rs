@@ -264,6 +264,16 @@ fn open_store(path: &std::path::Path) -> Store {
     Store::open(path).expect("cache database")
 }
 
+/// The single-instance name. On BrowserOS it carries the server, so a launch for another
+/// `TEAMS_SERVER` opens its own window instead of joining one talking to a different server.
+fn instance_name() -> String {
+    if cfg!(target_vendor = "browseros") {
+        format!("{SINGLE_INSTANCE_NAME}-{}", session::server::instance_tag())
+    } else {
+        SINGLE_INSTANCE_NAME.to_owned()
+    }
+}
+
 fn main() {
     video_player::prepare_locale();
     // Hidden mode of the Markdown preview: render one diagram and exit, before any app setup.
@@ -295,7 +305,7 @@ fn main() {
     let folder_move = (!arguments.demo
         && arguments.database.is_none()
         && std::env::var_os(updater::RELAUNCH_ENV).is_none()
-        && !single_instance::is_running(&store::account::scoped(SINGLE_INSTANCE_NAME)))
+        && !single_instance::is_running(&store::account::scoped(&instance_name())))
     .then(store::account::move_legacy_folders);
     session::ensure_crypto_provider();
     app_base::version::set_build_version(VERSION_MARKER.trim_start_matches("teams-build:"));
@@ -338,7 +348,7 @@ fn main() {
             .map(RemoteCommand::encode)
             .unwrap_or_default();
         if single_instance::claim(
-            &store::account::scoped(SINGLE_INSTANCE_NAME),
+            &store::account::scoped(&instance_name()),
             relaunched,
             &command,
         ) == single_instance::Claim::Forwarded

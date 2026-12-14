@@ -72,9 +72,32 @@ fn allows(rule: HostRule, host: &str) -> bool {
 /// Host and port of the server, for opening the push socket.
 pub fn address() -> (String, u16) {
     let url = Url::parse(&base()).expect("base() is a valid URL");
-    let host = url.host_str().unwrap_or("127.0.0.1").to_owned();
+    let host = socket_host(&url);
     let port = url.port_or_known_default().unwrap_or(80);
     (host, port)
+}
+
+/// The host of `url` as a socket address takes it: an IPv6 literal is bracketed in a URL but
+/// not in a socket address.
+fn socket_host(url: &Url) -> String {
+    match url.host() {
+        Some(url::Host::Ipv6(address)) => address.to_string(),
+        Some(host) => host.to_string(),
+        None => "127.0.0.1".to_owned(),
+    }
+}
+
+/// A short, stable tag of the server this process talks to, so that windows for different
+/// servers are different instances: a second launch for the same server joins the open
+/// window, one for another server opens its own.
+pub fn instance_tag() -> String {
+    // FNV-1a: stable across builds and runs, unlike the std hasher.
+    let hash = base()
+        .bytes()
+        .fold(0xcbf2_9ce4_8422_2325_u64, |hash, byte| {
+            (hash ^ u64::from(byte)).wrapping_mul(0x0000_0100_0000_01b3)
+        });
+    format!("{hash:016x}")
 }
 
 /// A placeholder bearer: a JWT whose only claim is an expiry a day ahead. Nothing checks the signature.
@@ -178,5 +201,21 @@ mod tests {
     fn the_placeholder_token_carries_an_expiry() {
         let token = placeholder_token();
         assert_eq!(token.split('.').count(), 3);
+    }
+
+    #[test]
+    fn socket_host_unbrackets_ipv6() {
+        assert_eq!(
+            socket_host(&Url::parse("http://[::1]:8100").unwrap()),
+            "::1"
+        );
+        assert_eq!(
+            socket_host(&Url::parse("http://127.0.0.1:8100").unwrap()),
+            "127.0.0.1"
+        );
+        assert_eq!(
+            socket_host(&Url::parse("http://teams.local:8100").unwrap()),
+            "teams.local"
+        );
     }
 }
