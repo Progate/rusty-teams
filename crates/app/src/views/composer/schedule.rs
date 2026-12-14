@@ -6,6 +6,7 @@ use gpui_kit::*;
 use teams_core::NOTES_CHAT_ID;
 
 use super::{Composer, ComposerEvent};
+use crate::i18n::tr;
 use crate::schedule_time::{
     DayChoice, Preset, PresetKind, ScheduleError, custom_time, day_choices, default_custom_time,
     format_time, parse_time, presets, step_time, validate,
@@ -334,7 +335,7 @@ impl Composer {
         let blocker = self.schedule_blocker(cx);
         let row = menu_row("schedule-send-entry".into(), true)
             .child(symbol("schedule_send", ICON_SIZE, theme::text_soft()))
-            .child("Schedule send");
+            .child(tr("chat_view.schedule_send"));
         let row = match blocker {
             Some(reason) => row
                 .opacity(DISABLED_OPACITY)

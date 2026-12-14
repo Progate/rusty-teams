@@ -131,14 +131,14 @@ pub(crate) fn chat_menu(
         let remove_state = context.state.clone();
         let remove_id = target.id.clone();
         popup = popup.item(
-            PopupMenuItem::new("Remove from section")
+            PopupMenuItem::new(tr("chat_view.remove_from_section"))
                 .icon(menu_icon(IconName::FolderMinus))
                 .on_click(move |_, _, cx| {
                     remove_state.update(cx, |state, cx| state.move_chat(&remove_id, None, cx));
                 }),
         );
     }
-    let hide_item = PopupMenuItem::new("Hide")
+    let hide_item = PopupMenuItem::new(tr("chat_view.hide"))
         .icon(menu_icon(IconName::EyeOff))
         .on_click(move |_, _, cx| {
             hide_state.update(cx, |state, cx| state.hide_chat(&hide_id, cx));
@@ -191,12 +191,12 @@ pub(crate) fn chat_menu(
     let (link_state, link_id) = (context.state.clone(), target.id.clone());
     popup = popup
         .item(
-            PopupMenuItem::new("Copy link")
+            PopupMenuItem::new(tr("chat_view.copy_link"))
                 .icon(menu_icon(IconName::Link))
                 .on_click(move |_, _, cx| {
                     cx.write_to_clipboard(ClipboardItem::new_string(chat_link(&link_id)));
                     link_state.update(cx, |state, cx| {
-                        state.raise_notice("Link copied".to_owned(), None, cx)
+                        state.raise_notice(tr("chat_view.link_copied"), None, cx)
                     });
                 }),
         )
@@ -221,7 +221,9 @@ pub(crate) fn chat_menu(
         let member_count = target.member_count;
         popup = popup.item(
             PopupMenuItem::element(|_, _| {
-                div().text_color(theme::red_soft()).child("Leave chat...")
+                div()
+                    .text_color(theme::red_soft())
+                    .child(tr("chat_view.leave_chat"))
             })
             .icon(menu_icon(IconName::LogOut).text_color(theme::red_soft()))
             .on_click(move |_, window, cx| {
@@ -282,7 +284,7 @@ fn chat_notifications_submenu(
                     });
                 }
             };
-            let submenu = submenu.label("Chat notification mode");
+            let submenu = submenu.label(tr("chat_view.notification_mode"));
             let submenu =
                 CHAT_NOTIFICATION_MODES
                     .iter()
@@ -295,7 +297,7 @@ fn chat_notifications_submenu(
                     });
             let submenu = submenu
                 .separator()
-                .label("Set a desktop notification preference");
+                .label(tr("chat_view.desktop_preference"));
             DESKTOP_NOTIFICATIONS
                 .iter()
                 .fold(submenu, |submenu, (label, value)| {

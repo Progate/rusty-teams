@@ -766,6 +766,7 @@ status_menu:
   remote: Remote
   clear_work_location: Clear work location
 sidebar:
+  notes_title: "%{name} (You)"
   pinned: Pinned
   quick_views: Quick views
   teams: Teams
@@ -963,3 +964,34 @@ typing:
   tooltip_one: "%{name} is typing"
   tooltip_two: "%{first} and %{second} are typing"
   tooltip_many: Typing
+presence:
+  available: Available
+  busy: Busy
+  do_not_disturb: Do not disturb
+  away: Away
+  out_of_office: Out of office
+  offline: Offline
+  in_a_call: In a call
+  in_a_meeting: In a meeting
+  presenting: Presenting
+chat_view:
+  select_prompt: Select a chat or channel
+  loading_older: Loading older messages
+  loading_newer: Loading newer messages
+  conversation_start: This is the beginning of the conversation
+  no_posts: No posts in this channel yet
+  forwarded: Forwarded
+  edited: Edited
+  external: External
+  send_as_standard: Send as standard
+  replying_to: "Replying to %{name}"
+  schedule_send: Schedule send
+  reply: Reply
+  manage_actions: Manage actions...
+  remove_from_section: Remove from section
+  hide: Hide
+  copy_link: Copy link
+  link_copied: Link copied
+  leave_chat: Leave chat...
+  notification_mode: Chat notification mode
+  desktop_preference: Set a desktop notification preference

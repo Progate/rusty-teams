@@ -11,6 +11,7 @@ use super::ConversationView;
 use crate::app_state::Selection;
 use crate::data::Directory;
 use crate::find_in_chat::FIND_IN_CHAT;
+use crate::i18n::tr;
 use crate::theme;
 use crate::views::avatar::status_glyph;
 use crate::views::chat_menu::{ChatMenuTarget, MenuContext, chat_menu};
@@ -214,7 +215,7 @@ pub fn external_badge() -> Div {
         .text_size(px(11.))
         .line_height(px(18.))
         .text_color(theme::text_soft())
-        .child("External")
+        .child(tr("chat_view.external"))
 }
 
 pub const EXTERNAL_BADGE: &str = "chat-header/external";

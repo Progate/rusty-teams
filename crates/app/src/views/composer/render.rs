@@ -256,7 +256,10 @@ impl Composer {
                                 .text_size(px(12.))
                                 .font_weight(FontWeight::SEMIBOLD)
                                 .text_color(theme::accent_text())
-                                .child(format!("Replying to {}", reply.author)),
+                                .child(tr_with(
+                                    "chat_view.replying_to",
+                                    &[("name", reply.author.as_str())],
+                                )),
                         )
                         .child(
                             div()

@@ -57,16 +57,17 @@ pub enum PresenceKind {
 }
 
 impl PresenceKind {
-    pub fn label(self) -> &'static str {
-        match self {
-            PresenceKind::Available => "Available",
-            PresenceKind::Busy => "Busy",
-            PresenceKind::DoNotDisturb => "Do not disturb",
-            PresenceKind::Away => "Away",
-            PresenceKind::OutOfOffice => "Out of office",
-            PresenceKind::Offline => "Offline",
-            PresenceKind::Unknown => "",
-        }
+    pub fn label(self) -> String {
+        let key = match self {
+            PresenceKind::Available => "presence.available",
+            PresenceKind::Busy => "presence.busy",
+            PresenceKind::DoNotDisturb => "presence.do_not_disturb",
+            PresenceKind::Away => "presence.away",
+            PresenceKind::OutOfOffice => "presence.out_of_office",
+            PresenceKind::Offline => "presence.offline",
+            PresenceKind::Unknown => return String::new(),
+        };
+        app_base::ui_locale::tr(key)
     }
 
     fn code(self) -> &'static str {
@@ -334,7 +335,7 @@ impl Directory {
         }
     }
 
-    pub fn status_label(&self, user_id: &str, presence: Presence) -> &'static str {
+    pub fn status_label(&self, user_id: &str, presence: Presence) -> String {
         match self.activity.get(user_id) {
             Some(activity) if matches!(presence, Presence::Live(_)) => activity_label(*activity),
             _ => presence.kind().label(),
@@ -466,13 +467,10 @@ impl Directory {
 
     pub fn move_targets(&self) -> Vec<(String, String)> {
         let favorites = self.favorites().map(|folder| {
-            let name = folder.name.trim();
-            let name = if name.is_empty() {
-                crate::sidebar_model::favorites_fallback_name()
-            } else {
-                name.to_owned()
-            };
-            (folder.id.clone(), name)
+            (
+                folder.id.clone(),
+                crate::sidebar_model::favorites_fallback_name(),
+            )
         });
         favorites
             .into_iter()
@@ -734,13 +732,14 @@ pub fn shown_presence(availability: Availability, activity: Option<Activity>) ->
     }
 }
 
-pub fn activity_label(activity: Activity) -> &'static str {
-    match activity {
-        Activity::InACall => "In a call",
-        Activity::InAConferenceCall | Activity::InAMeeting => "In a meeting",
-        Activity::Presenting => "Presenting",
-        Activity::OutOfOffice => "Out of office",
-    }
+pub fn activity_label(activity: Activity) -> String {
+    let key = match activity {
+        Activity::InACall => "presence.in_a_call",
+        Activity::InAConferenceCall | Activity::InAMeeting => "presence.in_a_meeting",
+        Activity::Presenting => "presence.presenting",
+        Activity::OutOfOffice => "presence.out_of_office",
+    };
+    app_base::ui_locale::tr(key)
 }
 
 pub fn presence_activity(engine: &Engine, user_id: &str) -> Option<Activity> {
@@ -1146,7 +1145,10 @@ mod tests {
         assert_eq!(
             directory.move_targets(),
             [
-                ("fav".to_owned(), "fav".to_owned()),
+                (
+                    "fav".to_owned(),
+                    crate::sidebar_model::favorites_fallback_name()
+                ),
                 ("work".to_owned(), "work".to_owned())
             ]
         );

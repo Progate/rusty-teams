@@ -59,7 +59,7 @@ use super::fun_picker::{FunPicker, FunPickerEvent};
 use super::link_preview::ComposeLink;
 use crate::app_state::AppState;
 use crate::emoji;
-use crate::i18n::tr;
+use crate::i18n::{tr, tr_with};
 pub use crate::outgoing::{EditPreview, Outgoing, ReplyPreview};
 use crate::remote_image::RemoteImage;
 use crate::theme;

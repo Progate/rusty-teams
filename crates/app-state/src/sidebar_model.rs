@@ -415,14 +415,7 @@ pub fn build_sections(input: &SectionInput<'_>) -> Vec<Section> {
         .iter()
         .map(|folder| {
             let (kind, name) = match folder.kind {
-                FolderKind::Favorites => (
-                    SectionKind::Favorites,
-                    if folder.name.trim().is_empty() {
-                        favorites_fallback_name()
-                    } else {
-                        folder.name.clone()
-                    },
-                ),
+                FolderKind::Favorites => (SectionKind::Favorites, favorites_fallback_name()),
                 FolderKind::UserCreated => (SectionKind::Folder, folder.name.clone()),
                 FolderKind::Recent | FolderKind::Meeting | FolderKind::Muted => return None,
             };

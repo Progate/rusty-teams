@@ -18,6 +18,21 @@ const ITEM_HEIGHT: f32 = 52.;
 const ICON_SIZE: f32 = 20.;
 const LABEL_INSET: f32 = 2.;
 const LABEL_HEIGHT: f32 = 12.;
+const LABEL_SIZE: f32 = 9.;
+const LABEL_MIN_SIZE: f32 = 6.;
+
+/// Wide (CJK) labels shrink so the whole word fits the rail; ASCII labels keep the full size.
+fn label_size(label: &str) -> f32 {
+    if label.is_ascii() {
+        return LABEL_SIZE;
+    }
+    let ems: f32 = label
+        .chars()
+        .map(|ch| if ch.is_ascii() { 0.6 } else { 1. })
+        .sum();
+    let available = RAIL_ITEM_WIDTH - 2. * LABEL_INSET;
+    (available / ems.max(1.)).clamp(LABEL_MIN_SIZE, LABEL_SIZE)
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum RailBadge {
@@ -163,7 +178,7 @@ fn item_element(item: &RailItem, active: bool) -> Stateful<Div> {
                 .max_w(px(RAIL_ITEM_WIDTH - 2. * LABEL_INSET))
                 .truncate()
                 .h(px(LABEL_HEIGHT))
-                .text_size(px(9.))
+                .text_size(px(label_size(&item.label)))
                 .line_height(px(LABEL_HEIGHT))
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(color)

@@ -219,7 +219,7 @@ impl ProfileCard {
         );
         let availability = directory.status_label(&self.user_id, presence);
         let local_time = profile.and_then(|profile| local_time_label(profile, Utc::now()));
-        let subline = status_line(availability, local_time.as_deref());
+        let subline = status_line(&availability, local_time.as_deref());
         let details = v_flex()
             .gap(px(1.))
             .children(profile.into_iter().flat_map(|profile| {

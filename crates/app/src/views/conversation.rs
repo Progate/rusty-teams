@@ -1766,7 +1766,7 @@ impl Render for ConversationView {
                 .items_center()
                 .justify_center()
                 .text_color(theme::text_muted())
-                .child("Select a chat or channel")
+                .child(tr("chat_view.select_prompt"))
                 .into_any_element();
         }
         let in_feed = self.in_feed();
@@ -1849,7 +1849,7 @@ impl Render for ConversationView {
                             .text_size(px(12.))
                             .text_color(theme::text_muted())
                             .child(icon(IconName::Loader, 12., theme::text_muted()))
-                            .child("Loading older messages")
+                            .child(tr("chat_view.loading_older"))
                             .into_any_element()
                     }
                     Some(Row::LoadNewer) => {
@@ -1868,7 +1868,7 @@ impl Render for ConversationView {
                             .text_size(px(12.))
                             .text_color(theme::text_muted())
                             .child(icon(IconName::Loader, 12., theme::text_muted()))
-                            .child("Loading newer messages")
+                            .child(tr("chat_view.loading_newer"))
                             .into_any_element()
                     }
                     Some(Row::Start(start)) => {
@@ -1906,7 +1906,7 @@ impl Render for ConversationView {
                                 div()
                                     .text_size(px(12.))
                                     .text_color(theme::text_muted())
-                                    .child("This is the beginning of the conversation"),
+                                    .child(tr("chat_view.conversation_start")),
                             )
                             .into_any_element()
                     }
@@ -2014,7 +2014,7 @@ impl Render for ConversationView {
                 .justify_center()
                 .text_size(px(13.))
                 .text_color(theme::text_muted())
-                .child("No posts in this channel yet")
+                .child(tr("chat_view.no_posts"))
                 .into_any_element()
         } else {
             scroller.into_any_element()

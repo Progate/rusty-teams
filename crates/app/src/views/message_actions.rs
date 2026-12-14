@@ -17,6 +17,7 @@ use super::toolbar_placement::{HoverChange, TOOLBAR_HEIGHT, toolbar_slot};
 use super::widgets::{icon, symbol};
 use crate::emoticons::emoji_presentation;
 use crate::forward_selection::{FORWARD_LABEL, MULTIPLE_MESSAGES_LABEL, THIS_MESSAGE_LABEL};
+use crate::i18n::tr;
 use crate::post_follow::follow_label;
 use crate::rows::reaction_glyph;
 use crate::share_outlook::SHARE_TO_OUTLOOK_LABEL;
@@ -262,7 +263,7 @@ impl MenuActions {
         if right_click {
             if let Some(reply) = self.reply.clone() {
                 popup = popup.item(
-                    PopupMenuItem::new("Reply")
+                    PopupMenuItem::new(tr("chat_view.reply"))
                         .icon(IconName::Reply)
                         .on_click(move |_, window, cx| reply(window, cx)),
                 );
@@ -416,7 +417,7 @@ fn delegate_entries(
             PopupMenuItem::element(|_, _| {
                 div()
                     .text_color(theme::text_muted())
-                    .child("Manage actions...")
+                    .child(tr("chat_view.manage_actions"))
             })
             .on_click(move |_, window, cx| manage_agents(window, cx)),
         );

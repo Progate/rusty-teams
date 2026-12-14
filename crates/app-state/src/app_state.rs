@@ -310,8 +310,17 @@ pub fn selection_for(sidebar: &Sidebar, conversation_id: &str) -> Option<Selecti
 }
 
 pub fn chat_title(chat: &ChatRecord) -> String {
-    chat.display_title()
+    let title = chat.display_title();
+    if teams_core::is_notes_chat(&chat.id)
+        && let Some(name) = title.strip_suffix(NOTES_TITLE_SUFFIX)
+    {
+        return app_base::ui_locale::tr_with("sidebar.notes_title", &[("name", name)]);
+    }
+    title
 }
+
+/// The suffix `teams_core::notes_chat_title` appends; the label is localised at display time.
+const NOTES_TITLE_SUFFIX: &str = " (You)";
 
 pub fn selection_title(sidebar: &Sidebar, selection: &Selection) -> String {
     match selection {

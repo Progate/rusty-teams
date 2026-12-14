@@ -611,7 +611,7 @@ pub(super) fn forwarded_header() -> Div {
         .text_size(px(FORWARDED_SIZE))
         .text_color(theme::text_muted())
         .child(icon(IconName::Forward, FORWARDED_SIZE, theme::text_muted()))
-        .child("Forwarded")
+        .child(tr("chat_view.forwarded"))
 }
 
 /// Every time and tick ends `META_RIGHT_INSET` from the bubble edge, inside a padded bubble or under a big emoji.
@@ -650,7 +650,7 @@ fn bubble_meta(row: &MessageRow, index: usize, own: bool, saved: bool) -> Div {
         .line_height(px(14.))
         .italic()
         .text_color(tint)
-        .when(row.edited, |meta| meta.child("Edited"))
+        .when(row.edited, |meta| meta.child(tr("chat_view.edited")))
         .when(saved, |meta| {
             meta.child(icon(
                 IconName::Bookmark,
