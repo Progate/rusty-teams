@@ -128,6 +128,11 @@ impl DateStyle {
         self.clock
     }
 
+    /// Japanese style: "12月14日" / "2026年12月14日".
+    fn japanese(&self) -> bool {
+        self.day_month.ends_with('日')
+    }
+
     fn month_first(&self) -> bool {
         self.day_month.starts_with("%-m")
     }
@@ -153,6 +158,9 @@ pub fn month_name(date: NaiveDate) -> String {
 
 /// "November 2026" / "November 2026" — month title of the month grid.
 pub fn month_year_label(date: NaiveDate) -> String {
+    if current_date_style().is_some_and(|style| style.japanese()) {
+        return format!("{}年{}", date.year(), month_name(date));
+    }
     format!("{} {}", month_name(date), date.year())
 }
 
@@ -189,6 +197,20 @@ pub fn calendar_range_label(start: NaiveDate, end: NaiveDate) -> String {
             .to_string()
     };
     let (start_month, end_month) = (month_name(start), month_name(end));
+    if style.is_some_and(|style| style.japanese()) {
+        let full =
+            |date: NaiveDate| format!("{}年{}{}日", date.year(), month_name(date), date.day());
+        let short = |date: NaiveDate| format!("{}{}日", month_name(date), date.day());
+        return if start == end {
+            full(end)
+        } else if start.year() != end.year() {
+            format!("{} - {}", full(start), full(end))
+        } else if start.month() != end.month() {
+            format!("{} - {}", short(start), full(end))
+        } else {
+            format!("{} - {}日", full(start), end.day())
+        };
+    }
     if style.is_none_or(|style| style.month_first()) {
         let to = format!("{end_month} {}, {}", day(end), end.year());
         return if start == end {
@@ -240,7 +262,8 @@ pub fn date_style(locale: &str) -> DateStyle {
         _ if locale == "en-us" || locale == "en-ph" || locale == "en-ca" => {
             ("%-m/%-d", "%-m/%-d/%Y")
         }
-        "ja" | "zh" => ("%-m/%-d", "%Y/%-m/%-d"),
+        "ja" => ("%-m月%-d日", "%Y年%-m月%-d日"),
+        "zh" => ("%-m/%-d", "%Y/%-m/%-d"),
         "nl" => ("%-d-%-m", "%-d-%-m-%Y"),
         "sv" => ("%-d/%-m", "%Y-%m-%d"),
         language if DOTTED_LOCALES.contains(&language) => ("%-d.%-m.", "%-d.%-m.%Y"),
@@ -272,6 +295,13 @@ pub fn date_label(date: NaiveDate) -> String {
 
 /// "Mon, 16.11." / "Mon, 11/16": short weekday in the app language, date in the regional format.
 pub fn weekday_date_label(date: NaiveDate) -> String {
+    if current_date_style().is_some_and(|style| style.japanese()) {
+        return format!(
+            "{}({})",
+            day_month_label(date),
+            weekday_name(date.weekday(), WeekdayWidth::Short)
+        );
+    }
     format!(
         "{}, {}",
         weekday_name(date.weekday(), WeekdayWidth::Short),
@@ -284,7 +314,9 @@ pub fn long_date_label(date: NaiveDate) -> String {
     let style = current_date_style();
     let month = month_name(date);
     let day = date.day();
-    if style.is_none_or(|style| style.month_first()) {
+    if style.is_some_and(|style| style.japanese()) {
+        format!("{}年{month}{day}日", date.year())
+    } else if style.is_none_or(|style| style.month_first()) {
         format!("{month} {day}, {}", date.year())
     } else if style.is_some_and(|style| style.day_month.ends_with('.')) {
         format!("{day}. {month} {}", date.year())
@@ -461,6 +493,12 @@ pub fn day_label(day: NaiveDate, today: NaiveDate) -> String {
         crate::ui_locale::tr("regional.today")
     } else if today.pred_opt() == Some(day) {
         crate::ui_locale::tr("regional.yesterday")
+    } else if current_date_style().is_some_and(|style| style.japanese()) {
+        format!(
+            "{}({})",
+            long_date_label(day),
+            weekday_name(day.weekday(), WeekdayWidth::Short)
+        )
     } else {
         format!(
             "{}, {}",
@@ -510,6 +548,26 @@ mod tests {
         rust_i18n::set_locale("en");
         assert_eq!(weekday_name(Weekday::Mon, WeekdayWidth::Full), "Monday");
         assert_eq!(weekday_name(Weekday::Thu, WeekdayWidth::Letter), "T");
+    }
+
+    #[test]
+    fn japanese_dates_use_year_month_day_and_weekday_in_parentheses() {
+        let _guard = crate::ui_locale::locale_test_lock();
+        let date = |month, day| NaiveDate::from_ymd_opt(2026, month, day).unwrap();
+        rust_i18n::set_locale("ja");
+        set_date_locale(Some("ja-JP"));
+        assert_eq!(long_date_label(date(12, 14)), "2026年12月14日");
+        assert_eq!(day_month_label(date(12, 14)), "12月14日");
+        assert_eq!(date_label(date(12, 14)), "2026年12月14日");
+        assert_eq!(weekday_date_label(date(12, 14)), "12月14日(月)");
+        assert_eq!(month_year_label(date(12, 14)), "2026年12月");
+        assert_eq!(
+            calendar_range_label(date(12, 14), date(12, 20)),
+            "2026年12月14日 - 20日"
+        );
+        assert_eq!(clock_format(), "%H:%M");
+        set_date_locale(None);
+        rust_i18n::set_locale("en");
     }
 
     #[test]

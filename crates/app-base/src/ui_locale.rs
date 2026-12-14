@@ -219,7 +219,7 @@ mod tests {
     use super::*;
     use tempfile::tempdir;
 
-    const SHIPPED: [&str; 2] = ["de", "en"];
+    const SHIPPED: [&str; 3] = ["de", "en", "ja"];
 
     /// One map of dotted keys per `locales/<code>.yml`.
     fn catalogs() -> BTreeMap<String, BTreeMap<String, String>> {
@@ -354,6 +354,11 @@ mod tests {
             .filter(|key| !catalogs["de"].contains_key(key.as_str()))
             .collect();
         assert!(missing.is_empty(), "missing de: {missing:?}");
+        let missing: Vec<_> = covered
+            .iter()
+            .filter(|key| !catalogs["ja"].contains_key(key.as_str()))
+            .collect();
+        assert!(missing.is_empty(), "missing ja: {missing:?}");
     }
 
     #[test]
@@ -365,7 +370,7 @@ mod tests {
             "only {} keys found",
             catalogs["en"].len()
         );
-        for locale in ["en", "de"] {
+        for locale in ["en", "de", "ja"] {
             rust_i18n::set_locale(locale);
             let raw: Vec<_> = catalogs[locale]
                 .keys()
@@ -455,12 +460,12 @@ mod tests {
                 .filter(|key| !english.contains_key(*key))
                 .collect();
             assert!(extra.is_empty(), "{code} has unknown keys: {extra:?}");
-            if code == "de" {
+            if code == "de" || code == "ja" {
                 let missing: Vec<_> = english
                     .keys()
                     .filter(|key| !keys.contains_key(*key))
                     .collect();
-                assert!(missing.is_empty(), "de is missing keys: {missing:?}");
+                assert!(missing.is_empty(), "{code} is missing keys: {missing:?}");
             }
             if code == "de" || code.starts_with("de-") {
                 let sharp_s: Vec<_> = keys
@@ -508,6 +513,7 @@ mod tests {
         assert_eq!(shipped, files);
         assert_eq!(native_name("en"), "English");
         assert_eq!(native_name("de"), "Deutsch");
+        assert_eq!(native_name("ja"), "日本語");
         assert_eq!(display_name("fr", "English", "English"), "fr");
         assert_eq!(display_name("fr", "Français", "English"), "Français");
         assert_eq!(display_name("en", "English", "English"), "English");
@@ -536,6 +542,14 @@ mod tests {
         assert_eq!(
             effective_locale_for(LocalePreference::Auto, "de", &SHIPPED),
             "de"
+        );
+        assert_eq!(
+            effective_locale_for(LocalePreference::Auto, "ja-JP", &SHIPPED),
+            "ja"
+        );
+        assert_eq!(
+            effective_locale_for(LocalePreference::Auto, "ja_JP.UTF-8", &SHIPPED),
+            "ja"
         );
         assert_eq!(
             effective_locale_for(LocalePreference::Auto, "en-US", &SHIPPED),
@@ -616,6 +630,16 @@ mod tests {
         assert_eq!(tr("common.cancel"), "Cancel");
         apply_locale("de");
         assert_eq!(tr("common.cancel"), "Abbrechen");
+    }
+
+    #[test]
+    fn ui_locale_tr_resolves_catalog_in_ja() {
+        let _guard = locale_test_lock();
+        apply_locale("ja");
+        assert_eq!(tr("common.cancel"), "キャンセル");
+        assert_eq!(tr("rail.calendar"), "予定表");
+        assert_eq!(tr("composer.placeholder"), "メッセージを入力");
+        apply_locale("en");
     }
 
     #[test]
