@@ -175,7 +175,13 @@ impl NativeHttp {
         request: &Request,
         credential: Option<&(App, String)>,
     ) -> reqwest::Result<ApiResponse> {
-        let mut builder = self.client.request(method(request.method), &request.url);
+        // On BrowserOS every Microsoft host is the Teams-compatible server (`crate::server`).
+        let url = if cfg!(target_vendor = "browseros") {
+            crate::server::redirect(&request.url)
+        } else {
+            request.url.clone()
+        };
+        let mut builder = self.client.request(method(request.method), &url);
         let mut has_content_type = false;
         for (name, value) in &request.headers {
             has_content_type |= name.eq_ignore_ascii_case("content-type");
@@ -269,6 +275,12 @@ pub fn ensure_crypto_provider() {
 
 /// Page-only: websocket exchanges, tokens spliced into bodies, and app-origin calls that may rely on its cookies.
 fn eligible(request: &Request) -> bool {
+    // BrowserOS has no web app to fall back on: everything the server can answer goes from Rust.
+    if cfg!(target_vendor = "browseros") {
+        return request.signalr.is_none()
+            && request.augloop.is_none()
+            && request.body_tokens.is_empty();
+    }
     request.signalr.is_none()
         && request.augloop.is_none()
         && request.body_tokens.is_empty()

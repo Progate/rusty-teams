@@ -847,6 +847,16 @@ async fn open_socket(
     host: &str,
     url: &str,
 ) -> Result<Socket, tokio_tungstenite::tungstenite::Error> {
+    // On BrowserOS the push socket goes to the Teams-compatible server, not Trouter (`session::server`).
+    if cfg!(target_vendor = "browseros") {
+        let (host, port) = session::server::address();
+        let stream = timeout(ADDRESS_TIMEOUT, TcpStream::connect((host.as_str(), port)))
+            .await
+            .map_err(|_| std::io::Error::new(std::io::ErrorKind::TimedOut, "server timed out"))??;
+        let (socket, _) =
+            client_async_tls_with_config(session::server::redirect(url), stream, None, None).await?;
+        return Ok(socket);
+    }
     let mut addresses: Vec<std::net::SocketAddr> =
         tokio::net::lookup_host((host, 443)).await?.collect();
     addresses.sort_by_key(|address| address.is_ipv6());

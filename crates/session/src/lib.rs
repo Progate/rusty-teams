@@ -8,6 +8,7 @@ mod page_script;
 pub mod personal_account;
 mod request;
 mod scope;
+pub mod server;
 mod session;
 #[cfg(test)]
 mod test_tab;

@@ -222,6 +222,12 @@ fn transport(
     if endpoint.is_none() {
         return linux_browser::start(store.clone(), account.context);
     }
+    #[cfg(target_vendor = "browseros")]
+    {
+        let _ = (endpoint, account, store);
+        Arc::new(session::server::ServerTransport)
+    }
+    #[cfg(not(target_vendor = "browseros"))]
     Arc::new(session::CdpTransport::new(
         endpoint.unwrap_or(session::DEFAULT_ENDPOINT),
     ))
@@ -265,13 +271,21 @@ fn main() {
     if raw.next().as_deref() == Some(mermaid::RENDER_FLAG) {
         mermaid::run_child(raw.next().as_deref() == Some(mermaid::DARK_ARGUMENT));
     }
-    let arguments = match parse_arguments(std::env::args().skip(1)) {
+    let mut arguments = match parse_arguments(std::env::args().skip(1)) {
         Ok(arguments) => arguments,
         Err(error) => {
             eprintln!("{error}");
             std::process::exit(2);
         }
     };
+    // BrowserOS talks only to the Teams-compatible server (`session::server`): no demo, no browser.
+    #[cfg(target_vendor = "browseros")]
+    {
+        arguments.demo = false;
+        arguments.demo_personal = false;
+        arguments.personal = false;
+        arguments.endpoint = None;
+    }
     if let Some(account) = &arguments.account
         && let Err(error) = store::account::select(account)
     {
@@ -348,6 +362,12 @@ fn main() {
             },
             account_key: String::new(),
         }
+    } else if cfg!(target_vendor = "browseros") {
+        // The server is the only account: work, nothing to ask.
+        app_base::account_context::AccountContext {
+            context: app_base::account_context::TeamsContext::Work,
+            account_key: String::new(),
+        }
     } else if arguments.personal {
         app_base::account_context::adopt_personal("")
     } else if arguments.endpoint.is_some() {
@@ -408,7 +428,10 @@ fn main() {
             .map(|path| app_base::orgs::Orgs::load(&path))
             .unwrap_or_default()
     };
-    let store = if arguments.demo {
+    // On BrowserOS the server holds the chats; a store on disk would only show a stale copy.
+    let store = if cfg!(target_vendor = "browseros") {
+        Store::open_in_memory().expect("in-memory store")
+    } else if arguments.demo {
         let store = Store::open_in_memory().expect("in-memory store");
         if arguments.demo_personal {
             demo::seed_personal(&store);
