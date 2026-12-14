@@ -87,7 +87,7 @@ where
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StateSummary {
-    pub label: &'static str,
+    pub label: String,
     pub presence: PresenceKind,
     pub until: Option<String>,
 }
@@ -102,7 +102,7 @@ where
 {
     match status.forced {
         Some(forced) => StateSummary {
-            label: state_label(forced.kind),
+            label: state_label(forced.kind).to_owned(),
             presence: presence_kind_for(forced.kind),
             until: forced
                 .expires_at
@@ -110,7 +110,7 @@ where
         },
         None => StateSummary {
             label: match live.label() {
-                "" => "Set status",
+                label if label.is_empty() => "Set status".to_owned(),
                 label => label,
             },
             presence: live,
@@ -443,7 +443,7 @@ mod tests {
         assert_eq!(
             state_summary(&status, PresenceKind::Available, &now),
             StateSummary {
-                label: "Do not disturb",
+                label: "Do not disturb".into(),
                 presence: PresenceKind::DoNotDisturb,
                 until: Some("until 15:30".into()),
             }
