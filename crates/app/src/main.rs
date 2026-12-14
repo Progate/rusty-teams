@@ -14,11 +14,11 @@ mod i18n;
 mod inline_video;
 #[cfg(test)]
 mod layout_guard;
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(any(all(target_os = "linux", not(target_vendor = "browseros")), target_os = "macos"))]
 mod linux_browser;
-#[cfg(target_os = "linux")]
+#[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
 mod linux_install;
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(any(all(target_os = "linux", not(target_vendor = "browseros")), target_os = "macos"))]
 mod linux_park;
 mod linux_update;
 #[cfg(any(target_os = "macos", test))]
@@ -218,7 +218,7 @@ fn transport(
     }
     #[cfg(not(windows))]
     let _ = database;
-    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[cfg(any(all(target_os = "linux", not(target_vendor = "browseros")), target_os = "macos"))]
     if endpoint.is_none() {
         return linux_browser::start(store.clone(), account.context);
     }
@@ -309,7 +309,7 @@ fn main() {
         diagnostics::record(format!("data folder: {error}"));
     }
     store::report_slow_locks_to(|message| diagnostics::record(message));
-    #[cfg(target_os = "linux")]
+    #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
     app_base::linux_fonts::hide_system_color_emoji();
     let mut sign_out_notice = None;
     if !arguments.demo && arguments.database.is_none() {
@@ -333,7 +333,7 @@ fn main() {
         }
         sign_out_notice = sign_out::finish_pending();
     }
-    #[cfg(any(windows, target_os = "linux"))]
+    #[cfg(any(windows, all(target_os = "linux", not(target_vendor = "browseros"))))]
     updater::clean_up_old_binary();
     // Cold start (ADR 0031): if there is neither a persisted account context nor an existing
     // Work browser profile (WebView2 folder on Windows, managed Chromium on Linux/macOS), ask
@@ -452,7 +452,7 @@ fn main() {
     // which path (work/personal) to even try (ADR 0031).
     let receiver = (!arguments.demo && !needs_email_prompt).then(|| {
         let (ui_events, ui_receiver) = tokio::sync::mpsc::unbounded_channel();
-        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        #[cfg(any(all(target_os = "linux", not(target_vendor = "browseros")), target_os = "macos"))]
         if orgs.active_guest().is_none() {
             linux_browser::close_guest_logins_on_start(
                 orgs.list
@@ -462,7 +462,7 @@ fn main() {
                     .collect(),
             );
         }
-        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        #[cfg(any(all(target_os = "linux", not(target_vendor = "browseros")), target_os = "macos"))]
         {
             linux_browser::attach_ui_events(ui_events.clone());
             // Lets app-state's relaunch (switch to personal, switch account) stop Chrome/Firefox
@@ -548,17 +548,17 @@ fn main() {
             .detach();
             theme::load_fonts(cx);
             active_appearance::install(&store, cx);
-            #[cfg(target_os = "linux")]
+            #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
             if !mode.demo {
                 active_appearance::show_app_icon_on_desktop(cx);
             }
             // Linux desktops round their windows; the frame here is drawn by the app.
-            #[cfg(target_os = "linux")]
+            #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
             cx.set_global(gpui_kit::component::WindowCornerRadius(px(
                 window_corners::window_corner_radius(),
             )));
             // Window buttons draw their glyphs at the icon theme's weight, read in the background.
-            #[cfg(target_os = "linux")]
+            #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
             gpui_kit::component::preload_window_controls();
             active_locale::install(&store, cx);
             theme::apply(cx);
@@ -596,9 +596,9 @@ fn main() {
                     while let Some(event) = receiver.recv().await {
                         let kind = event.kind();
                         let started = std::time::Instant::now();
-                        #[cfg(any(target_os = "linux", target_os = "macos"))]
+                        #[cfg(any(all(target_os = "linux", not(target_vendor = "browseros")), target_os = "macos"))]
                         linux_browser::note_backend_event(&event);
-                        #[cfg(any(target_os = "linux", target_os = "macos"))]
+                        #[cfg(any(all(target_os = "linux", not(target_vendor = "browseros")), target_os = "macos"))]
                         if let backend::BackendEvent::GuestOrgRefused(tenant_id) = &event
                             && !state.read_with(cx, |state, _| state.call.is_some())
                             && linux_browser::request_guest_sign_in(tenant_id)
@@ -654,7 +654,7 @@ fn main() {
                 }
             })
             .detach();
-            #[cfg(target_os = "linux")]
+            #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
             if !arguments.demo {
                 linux_install::start(cx);
             }
@@ -673,7 +673,7 @@ fn main() {
             .detach();
         });
     presence_link::unregister_on_exit(ENDPOINT_UNREGISTER_TIMEOUT);
-    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[cfg(any(all(target_os = "linux", not(target_vendor = "browseros")), target_os = "macos"))]
     linux_browser::stop();
     #[cfg(windows)]
     updater::exit_now();

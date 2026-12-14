@@ -1,6 +1,10 @@
 #[cfg(windows)]
 mod embedded;
 pub mod model;
+#[cfg(not(target_vendor = "browseros"))]
+pub mod runtime;
+#[cfg(target_vendor = "browseros")]
+#[path = "../browseros/segmentation_runtime.rs"]
 pub mod runtime;
 
 use std::collections::VecDeque;

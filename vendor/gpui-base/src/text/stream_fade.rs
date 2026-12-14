@@ -8,10 +8,10 @@
 //! The tracker compares rendered text, not source, so `**bo` completing into
 //! bold `bold` fades the changed glyphs rather than mapping source bytes.
 
-#[cfg(not(target_family = "wasm"))]
+#[cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))]
 use std::time::Instant;
 use std::{ops::Range, sync::Arc, time::Duration};
-#[cfg(target_family = "wasm")]
+#[cfg(all(target_family = "wasm", not(target_vendor = "browseros")))]
 use web_time::Instant;
 
 use gpui::{ElementId, SharedString};

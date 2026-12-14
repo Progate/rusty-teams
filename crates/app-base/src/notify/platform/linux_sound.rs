@@ -134,7 +134,7 @@ fn play_on_rodio(
     }
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
 fn open_default_and_play(bytes: Vec<u8>, looped: bool, stop: &AtomicBool) -> Result<(), String> {
     let mut sink = rodio::DeviceSinkBuilder::open_default_sink()
         .map_err(|error| format!("cannot open audio output: {error}"))?;
@@ -314,7 +314,7 @@ fn play_macos(bytes: Vec<u8>, looped: bool, stop: &AtomicBool) -> Result<(), Str
     Err(last_error)
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
 fn pulse_sinks() -> Option<Vec<PulseSink>> {
     use libpulse_binding::callbacks::ListResult;
     use libpulse_binding::context::{Context, FlagSet, State};
@@ -367,7 +367,7 @@ fn pulse_sinks() -> Option<Vec<PulseSink>> {
     )
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
 fn play_on_pulse(
     sink_name: &str,
     decoded: &Decoded,
@@ -426,7 +426,7 @@ fn play_on_pulse(
     }
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
 fn play_linux(bytes: Vec<u8>, looped: bool, stop: &AtomicBool) -> Result<(), String> {
     let key = SOUND_OUTPUT
         .lock()
@@ -478,7 +478,7 @@ fn play(bytes: Vec<u8>, looped: bool, stop: Arc<AtomicBool>) -> Result<(), Strin
     if stop.load(Ordering::SeqCst) {
         return Ok(());
     }
-    #[cfg(target_os = "linux")]
+    #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
     {
         return play_linux(bytes, looped, &stop);
     }
@@ -486,7 +486,7 @@ fn play(bytes: Vec<u8>, looped: bool, stop: Arc<AtomicBool>) -> Result<(), Strin
     {
         play_macos(bytes, looped, &stop)
     }
-    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+    #[cfg(not(any(all(target_os = "linux", not(target_vendor = "browseros")), target_os = "macos")))]
     {
         let mut sink = open_sink()?;
         play_on_rodio(&mut sink, bytes, looped, &stop)
@@ -620,7 +620,7 @@ mod tests {
         .unwrap();
     }
 
-    #[cfg(target_os = "linux")]
+    #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
     #[test]
     #[ignore = "plays a short tone on the Pulse sink named by CALL_OUTPUT_KEY"]
     fn selected_pulse_sink_plays_the_tone() {

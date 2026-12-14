@@ -1,6 +1,7 @@
 use std::collections::VecDeque;
 use std::time::{Duration, Instant};
 
+#[cfg(not(target_vendor = "browseros"))]
 use libwebrtc::stats::{QualityLimitationReason, RtcStats};
 
 use crate::renegotiation::MediaPath;
@@ -225,6 +226,7 @@ impl HealthSampler {
     }
 }
 
+#[cfg(not(target_vendor = "browseros"))]
 fn limitation_of(reason: QualityLimitationReason) -> Limitation {
     match reason {
         QualityLimitationReason::Cpu => Limitation::Cpu,
@@ -233,6 +235,7 @@ fn limitation_of(reason: QualityLimitationReason) -> Limitation {
     }
 }
 
+#[cfg(not(target_vendor = "browseros"))]
 pub fn health_from_stats(stats: &[RtcStats]) -> (HealthCounters, TransportDetails) {
     let mut counters = HealthCounters::default();
     let mut transport = TransportDetails::default();
@@ -310,6 +313,7 @@ pub fn health_from_stats(stats: &[RtcStats]) -> (HealthCounters, TransportDetail
     (counters, transport)
 }
 
+#[cfg(not(target_vendor = "browseros"))]
 impl Limitation {
     fn max_with(self, other: Limitation) -> Limitation {
         match (self, other) {

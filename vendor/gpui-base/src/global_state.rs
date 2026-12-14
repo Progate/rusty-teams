@@ -1,7 +1,7 @@
 use std::rc::{Rc, Weak};
-#[cfg(not(target_family = "wasm"))]
+#[cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))]
 use std::time::Instant;
-#[cfg(target_family = "wasm")]
+#[cfg(all(target_family = "wasm", not(target_vendor = "browseros")))]
 use web_time::Instant;
 
 use gpui::{App, Entity, Global, OwnedMenu};

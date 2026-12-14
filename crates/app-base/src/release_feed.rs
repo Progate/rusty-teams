@@ -1,5 +1,5 @@
 #![cfg_attr(
-    not(any(windows, target_os = "linux", target_os = "macos")),
+    not(any(windows, all(target_os = "linux", not(target_vendor = "browseros")), target_os = "macos")),
     allow(dead_code)
 )]
 
@@ -37,15 +37,15 @@ const ASSET_SUFFIX: &str = "-windows-arm64.exe";
 const ASSET_SUFFIX: &str = "-windows-amd64.exe";
 #[cfg(windows)]
 const EXECUTABLE_MAGIC: &[u8] = b"MZ";
-#[cfg(target_os = "linux")]
+#[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
 const ASSET_SUFFIX: &str = "-linux-amd64";
-#[cfg(target_os = "linux")]
+#[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
 const EXECUTABLE_MAGIC: &[u8] = b"\x7fELF";
 /// macOS and any other target still compile. The suffix matches no release asset,
 /// so the feed stays idle. macOS updates by replacing the `.app`, not a Mach-O in place.
-#[cfg(not(any(windows, target_os = "linux")))]
+#[cfg(not(any(windows, all(target_os = "linux", not(target_vendor = "browseros")))))]
 const ASSET_SUFFIX: &str = "-unsupported";
-#[cfg(not(any(windows, target_os = "linux")))]
+#[cfg(not(any(windows, all(target_os = "linux", not(target_vendor = "browseros")))))]
 const EXECUTABLE_MAGIC: &[u8] = b"\0unsupported";
 const PARTIAL_SUFFIX: &str = ".partial";
 const DOWNLOAD_CHUNK: usize = 64 * 1024;
@@ -439,7 +439,7 @@ mod tests {
     fn the_installed_suffix_matches_this_target() {
         let os = if cfg!(windows) {
             "windows"
-        } else if cfg!(target_os = "linux") {
+        } else if cfg!(all(target_os = "linux", not(target_vendor = "browseros"))) {
             "linux"
         } else {
             "other"
@@ -522,7 +522,7 @@ mod tests {
         assert!(!is_newer("garbage", "v0.4.0"));
     }
 
-    #[cfg(target_os = "linux")]
+    #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
     #[test]
     fn linux_takes_the_plain_binary_not_the_tarball() {
         let mut release = release("v0.5.0", false);

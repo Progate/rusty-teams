@@ -16,9 +16,9 @@ pub trait OngoingScrollExt {
 
 impl OngoingScrollExt for OngoingScroll {
     fn lock_axis(&mut self, delta: &mut Point<Pixels>, touch_phase: TouchPhase) {
-        #[cfg(target_family = "wasm")]
+        #[cfg(all(target_family = "wasm", not(target_vendor = "browseros")))]
         let _ = (delta, touch_phase);
-        #[cfg(not(target_family = "wasm"))]
+        #[cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))]
         self.filter(delta, touch_phase);
     }
 }
@@ -30,11 +30,11 @@ pub trait InteractiveElementExt: InteractiveElement {
     where
         Self: Sized + StatefulInteractiveElement,
     {
-        #[cfg(target_family = "wasm")]
+        #[cfg(all(target_family = "wasm", not(target_vendor = "browseros")))]
         {
             self
         }
-        #[cfg(not(target_family = "wasm"))]
+        #[cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))]
         {
             self.restrict_scroll_to_axis()
         }

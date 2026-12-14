@@ -40,7 +40,7 @@ pub mod profiler;
     test,
     target_os = "windows",
     target_os = "linux",
-    target_family = "wasm",
+    all(target_family = "wasm", not(target_vendor = "browseros")),
     feature = "test-support",
     feature = "bench-support"
 ))]
@@ -194,7 +194,7 @@ pub use keymap::*;
 pub use path_builder::*;
 pub use platform::*;
 pub use profiler::*;
-#[cfg(any(target_os = "windows", target_os = "linux", target_family = "wasm"))]
+#[cfg(any(target_os = "windows", target_os = "linux", all(target_family = "wasm", not(target_vendor = "browseros"))))]
 pub use queue::{PriorityQueueReceiver, PriorityQueueSender};
 pub use refineable::*;
 pub use scene::*;
@@ -214,7 +214,7 @@ pub use util::{FutureExt, Timeout};
 pub use view::*;
 pub use window::*;
 
-#[cfg(not(target_family = "wasm"))]
+#[cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))]
 pub use pollster::block_on;
 
 /// The context trait, allows the different contexts in GPUI to be used

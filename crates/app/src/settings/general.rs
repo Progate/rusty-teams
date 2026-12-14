@@ -177,12 +177,12 @@ fn ask_where_row(app: &Entity<AppState>, cx: &App) -> Stateful<Div> {
 
 /// Linux only: the application menu install and the install question.
 fn install_rows(cx: &App) -> Vec<AnyElement> {
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(not(all(target_os = "linux", not(target_vendor = "browseros"))))]
     {
         let _ = cx;
         Vec::new()
     }
-    #[cfg(target_os = "linux")]
+    #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
     {
         use std::collections::HashMap;
 
@@ -281,12 +281,12 @@ fn update_rows(cx: &App) -> Vec<AnyElement> {
 }
 
 fn external_browser_rows(app: &Entity<AppState>, cx: &App) -> Vec<AnyElement> {
-    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+    #[cfg(not(any(all(target_os = "linux", not(target_vendor = "browseros")), target_os = "macos")))]
     {
         let _ = (app, cx);
         return Vec::new();
     }
-    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[cfg(any(all(target_os = "linux", not(target_vendor = "browseros")), target_os = "macos"))]
     {
         use crate::external_browser::{self, ExternalBrowser};
 
@@ -340,7 +340,7 @@ fn external_browser_rows(app: &Entity<AppState>, cx: &App) -> Vec<AnyElement> {
 
 /// The browser the Teams session runs in. Changing it restarts the app, which stops the old
 /// browser on the way out and starts the new one.
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(any(all(target_os = "linux", not(target_vendor = "browseros")), target_os = "macos"))]
 fn sign_in_browser_row() -> AnyElement {
     use std::sync::LazyLock;
 
@@ -397,7 +397,7 @@ fn sign_in_browser_row() -> AnyElement {
     .into_any_element()
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(any(all(target_os = "linux", not(target_vendor = "browseros")), target_os = "macos"))]
 fn restart_app(cx: &mut App) {
     let spawned = std::env::current_exe().and_then(|exe| {
         std::process::Command::new(exe)

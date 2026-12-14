@@ -182,10 +182,10 @@ version = "2"
 version = "=0.3.8"
 package = "gpui-pre-reqwest-client"
 
-[target.'cfg(not(target_family = "wasm"))'.dependencies.smol]
+[target.'cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))'.dependencies.smol]
 version = "2"
 
-[target.'cfg(target_family = "wasm")'.dependencies.async-channel]
+[target.'cfg(all(target_family = "wasm", not(target_vendor = "browseros")))'.dependencies.async-channel]
 version = "2.3.1"
 
 [target.'cfg(target_os = "linux")'.dependencies.ashpd]

@@ -142,14 +142,15 @@ default-features = false
 [dependencies.unicode-segmentation]
 version = "1.10"
 
-[dependencies.wgpu]
+# BrowserOS では文字の組版（cosmic_text_system）だけを使い、描画は gpui-pre-linux の CPU の塗りが受け持つ
+[target.'cfg(not(target_vendor = "browseros"))'.dependencies.wgpu]
 version = "29.0.4"
 
-[target.'cfg(target_family = "wasm")'.dependencies.web-sys]
+[target.'cfg(all(target_family = "wasm", not(target_vendor = "browseros")))'.dependencies.web-sys]
 version = "0.3"
 features = ["HtmlCanvasElement"]
 
-[target.'cfg(target_family = "wasm")'.dependencies.wgpu]
+[target.'cfg(all(target_family = "wasm", not(target_vendor = "browseros")))'.dependencies.wgpu]
 version = "29.0.4"
 features = ["webgl"]
 

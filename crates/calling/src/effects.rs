@@ -95,13 +95,13 @@ pub struct EffectsStage {
     previous_frame: Option<Instant>,
     processed: u64,
     average_ms: f64,
-    #[cfg(target_os = "linux")]
+    #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
     gpu: GpuState,
 }
 
 /// The GPU compositor, opened off the camera thread on the first background that needs it;
 /// the CPU composes until it is ready.
-#[cfg(target_os = "linux")]
+#[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
 #[derive(Default)]
 enum GpuState {
     #[default]
@@ -129,7 +129,7 @@ impl EffectsStage {
             previous_frame: None,
             processed: 0,
             average_ms: 0.,
-            #[cfg(target_os = "linux")]
+            #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
             gpu: GpuState::default(),
         }
     }
@@ -244,7 +244,7 @@ impl EffectsStage {
             self.settings.set_composed_on_gpu(false);
             return buffer;
         }
-        #[cfg(target_os = "linux")]
+        #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
         if self.compose_on_gpu(&mut buffer) {
             return buffer;
         }
@@ -254,7 +254,7 @@ impl EffectsStage {
     }
 
     /// `false` leaves `buffer` untouched for the CPU path.
-    #[cfg(target_os = "linux")]
+    #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
     fn compose_on_gpu(&mut self, buffer: &mut I420Buffer) -> bool {
         use crate::gpu_effects::{GpuEffects, GpuError, handles};
         if !handles(buffer) {

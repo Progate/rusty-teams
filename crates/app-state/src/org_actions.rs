@@ -95,7 +95,7 @@ impl AppState {
             return false;
         };
         // Only Linux and macOS open the guest org's own sign-in before leaving it.
-        let key = if cfg!(any(target_os = "linux", target_os = "macos")) {
+        let key = if cfg!(any(all(target_os = "linux", not(target_vendor = "browseros")), target_os = "macos")) {
             "notice.refused_org"
         } else {
             "notice.refused_org_no_sign_in"

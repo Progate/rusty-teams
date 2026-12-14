@@ -100,7 +100,7 @@ pub fn set_app_icon(icon: AppIcon, store: &Store, cx: &mut App) {
 }
 
 /// The dock and app grid show the `.desktop` icon; it follows the chosen app icon.
-#[cfg(target_os = "linux")]
+#[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
 pub fn show_app_icon_on_desktop(cx: &App) {
     static ALTERNATIVES: std::sync::LazyLock<Vec<&'static [u8]>> = std::sync::LazyLock::new(|| {
         AppIcon::ALL

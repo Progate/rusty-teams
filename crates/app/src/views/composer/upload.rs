@@ -21,9 +21,15 @@ use teams_core::{
     Edit, FileReference, OBJECT_MARK, TABLE_MARK, UploadedFile, data_url_image, has_markdown,
 };
 
-#[cfg(not(test))]
+#[cfg(all(not(test), not(target_vendor = "browseros")))]
 fn clipboard_html() -> Option<String> {
     arboard::Clipboard::new().ok()?.get().html().ok()
+}
+
+/// BrowserOS の貼り付け板（windowserver）は文字だけを運ぶ
+#[cfg(all(not(test), target_vendor = "browseros"))]
+fn clipboard_html() -> Option<String> {
+    None
 }
 
 #[cfg(test)]
@@ -32,7 +38,7 @@ thread_local! {
         const { std::cell::RefCell::new(None) };
 }
 
-#[cfg(test)]
+#[cfg(all(test, not(target_vendor = "browseros")))]
 use arboard as _;
 
 #[cfg(test)]

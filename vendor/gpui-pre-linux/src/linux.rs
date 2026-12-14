@@ -1,3 +1,5 @@
+#[cfg(target_vendor = "browseros")]
+mod browseros;
 mod dispatcher;
 mod display_connection;
 mod headless;
@@ -14,6 +16,8 @@ mod x11;
 #[cfg(any(feature = "wayland", feature = "x11"))]
 mod xdg_desktop_portal;
 
+#[cfg(target_vendor = "browseros")]
+pub(crate) use browseros::BrowserOsConnection;
 pub use dispatcher::*;
 pub(crate) use display_connection::{Backend, DisplayConnection, select_backend};
 pub(crate) use headless::*;

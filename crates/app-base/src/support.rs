@@ -132,7 +132,7 @@ fn yes_no(value: bool) -> &'static str {
 }
 
 pub fn desktop_session() -> String {
-    #[cfg(target_os = "linux")]
+    #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
     {
         std::env::var("XDG_SESSION_TYPE")
             .ok()
@@ -147,7 +147,7 @@ pub fn desktop_session() -> String {
     {
         "windows".to_owned()
     }
-    #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
+    #[cfg(not(any(all(target_os = "linux", not(target_vendor = "browseros")), target_os = "macos", target_os = "windows")))]
     {
         "unknown".to_owned()
     }

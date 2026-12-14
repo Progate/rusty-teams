@@ -123,7 +123,11 @@ impl LinuxCommon {
 
         #[cfg(any(feature = "wayland", feature = "x11"))]
         let text_system = Arc::new(crate::linux::CosmicTextSystem::new("IBM Plex Sans"));
-        #[cfg(not(any(feature = "wayland", feature = "x11")))]
+        // BrowserOS の画面のアプリが字を描く書体（@progate/browser-system-libs の systemFontsPackage が
+        // /usr/share/fonts/opentype/noto/ に置く）。GPUI の代わりの書体の列は世界に 1 つも無い
+        #[cfg(all(target_vendor = "browseros", not(any(feature = "wayland", feature = "x11"))))]
+        let text_system = Arc::new(gpui_wgpu::CosmicTextSystem::new("Noto Sans JP"));
+        #[cfg(not(any(feature = "wayland", feature = "x11", target_vendor = "browseros")))]
         let text_system = Arc::new(gpui::NoopTextSystem::new());
 
         let callbacks = PlatformHandlers::default();
@@ -397,6 +401,10 @@ impl LinuxPlatform {
         let loop_handle = self.loop_handle.clone();
         let common = self.common.clone();
         match backend {
+            #[cfg(target_vendor = "browseros")]
+            Backend::BrowserOs => Ok(DisplayConnection::BrowserOs(
+                crate::linux::BrowserOsConnection::attach(loop_handle, common, environment)?,
+            )),
             #[cfg(feature = "wayland")]
             Backend::Wayland => {
                 let activation_token = environment

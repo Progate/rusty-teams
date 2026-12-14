@@ -52,7 +52,7 @@ version = "2"
 [dev-dependencies.env_logger]
 version = "0.11"
 
-[target.'cfg(any(target_os = "linux", target_os = "freebsd"))'.dependencies.glib]
+[target.'cfg(all(any(target_os = "linux", target_os = "freebsd"), not(target_vendor = "browseros")))'.dependencies.glib]
 version = "0.21.3"
 optional = true
 
@@ -84,16 +84,16 @@ version = "0.1"
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies.webrtc-sys]
 version = "0.3.48"
 
-[target.'cfg(target_arch = "wasm32")'.dependencies.js-sys]
+[target.'cfg(all(target_arch = "wasm32", not(target_vendor = "browseros")))'.dependencies.js-sys]
 version = "0.3"
 
-[target.'cfg(target_arch = "wasm32")'.dependencies.wasm-bindgen]
+[target.'cfg(all(target_arch = "wasm32", not(target_vendor = "browseros")))'.dependencies.wasm-bindgen]
 version = "0.2"
 
-[target.'cfg(target_arch = "wasm32")'.dependencies.wasm-bindgen-futures]
+[target.'cfg(all(target_arch = "wasm32", not(target_vendor = "browseros")))'.dependencies.wasm-bindgen-futures]
 version = "0.4"
 
-[target.'cfg(target_arch = "wasm32")'.dependencies.web-sys]
+[target.'cfg(all(target_arch = "wasm32", not(target_vendor = "browseros")))'.dependencies.web-sys]
 version = "0.3"
 features = [
     "MessageEvent",

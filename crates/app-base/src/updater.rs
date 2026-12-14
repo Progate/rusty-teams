@@ -1,5 +1,5 @@
 #![cfg_attr(
-    not(any(windows, target_os = "linux", target_os = "macos")),
+    not(any(windows, all(target_os = "linux", not(target_vendor = "browseros")), target_os = "macos")),
     allow(dead_code)
 )]
 
@@ -280,7 +280,7 @@ mod platform {
 /// build folder or a package location is left alone. macOS ships a `.app` and does not
 /// swap its Mach-O in place.
 pub fn self_update_allowed() -> bool {
-    #[cfg(target_os = "linux")]
+    #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
     {
         return std::env::current_exe().is_ok_and(|executable| {
             crate::linux_desktop::Layout::current()
@@ -291,7 +291,7 @@ pub fn self_update_allowed() -> bool {
     {
         return true;
     }
-    #[cfg(not(any(windows, target_os = "linux")))]
+    #[cfg(not(any(windows, all(target_os = "linux", not(target_vendor = "browseros")))))]
     {
         false
     }

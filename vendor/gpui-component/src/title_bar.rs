@@ -515,7 +515,7 @@ impl RenderOnce for WindowControls {
         } else {
             "window-controls"
         };
-        if cfg!(target_os = "macos") || cfg!(target_family = "wasm") {
+        if cfg!(target_os = "macos") || cfg!(all(target_family = "wasm", not(target_vendor = "browseros"))) {
             return div().id(id);
         }
 
@@ -620,7 +620,7 @@ impl Render for TitleBarState {
 impl RenderOnce for TitleBar {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let is_client_decorated = matches!(window.window_decorations(), Decorations::Client { .. });
-        let is_web = cfg!(target_family = "wasm");
+        let is_web = cfg!(all(target_family = "wasm", not(target_vendor = "browseros")));
         let is_linux = cfg!(target_os = "linux");
         let is_macos = cfg!(target_os = "macos");
 

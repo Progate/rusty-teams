@@ -256,7 +256,7 @@ impl Application {
             on_finish_launching(cx);
         }));
 
-        #[cfg(target_family = "wasm")]
+        #[cfg(all(target_family = "wasm", not(target_vendor = "browseros")))]
         std::mem::forget(self);
     }
 
@@ -767,7 +767,7 @@ pub struct App {
     pub(crate) foreground_executor: ForegroundExecutor,
     #[cfg(feature = "profiler")]
     foreground_journal: crate::profiler::journal::ForegroundJournal,
-    #[cfg(all(feature = "profiler", not(target_family = "wasm")))]
+    #[cfg(all(feature = "profiler", not(all(target_family = "wasm", not(target_vendor = "browseros")))))]
     hang_monitor: Option<crate::profiler::hang::HangMonitor>,
     pub(crate) entities: EntityMap,
     pub(crate) new_entity_observers: SubscriberSet<TypeId, NewEntityListener>,
@@ -895,7 +895,7 @@ impl App {
                 foreground_executor,
                 #[cfg(feature = "profiler")]
                 foreground_journal,
-                #[cfg(all(feature = "profiler", not(target_family = "wasm")))]
+                #[cfg(all(feature = "profiler", not(all(target_family = "wasm", not(target_vendor = "browseros")))))]
                 hang_monitor: None,
                 svg_renderer: SvgRenderer::new(asset_source.clone()),
                 loading_assets: Default::default(),
@@ -1086,7 +1086,7 @@ impl App {
     pub fn shutdown(&mut self) {
         // Requested first so the final hang poll overlaps with the quit
         // handlers. It's awaited alongside them, within `SHUTDOWN_TIMEOUT`.
-        #[cfg(all(feature = "profiler", not(target_family = "wasm")))]
+        #[cfg(all(feature = "profiler", not(all(target_family = "wasm", not(target_vendor = "browseros")))))]
         let hang_monitor_flush = self
             .hang_monitor
             .as_ref()
@@ -1098,7 +1098,7 @@ impl App {
             futures.push(observer(self));
         }
 
-        #[cfg(all(feature = "profiler", not(target_family = "wasm")))]
+        #[cfg(all(feature = "profiler", not(all(target_family = "wasm", not(target_vendor = "browseros")))))]
         if let Some(flushed) = hang_monitor_flush {
             futures.push(
                 async move {
@@ -1116,7 +1116,7 @@ impl App {
         self.quitting = true;
 
         let futures = futures::future::join_all(futures);
-        #[cfg(not(target_family = "wasm"))]
+        #[cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))]
         if self
             .foreground_executor
             .block_with_timeout(SHUTDOWN_TIMEOUT, futures)
@@ -1124,7 +1124,7 @@ impl App {
         {
             log::error!("timed out waiting on app_will_quit");
         }
-        #[cfg(target_family = "wasm")]
+        #[cfg(all(target_family = "wasm", not(target_vendor = "browseros")))]
         self.foreground_executor.spawn(futures).detach();
 
         self.quitting = false;
@@ -2147,7 +2147,7 @@ impl App {
     /// spawned.
     ///
     /// [`HangMonitorPollReason::Flush`]: crate::profiler::hang::HangMonitorPollReason::Flush
-    #[cfg(all(feature = "profiler", not(target_family = "wasm")))]
+    #[cfg(all(feature = "profiler", not(all(target_family = "wasm", not(target_vendor = "browseros")))))]
     pub fn start_hang_monitor(
         &mut self,
         config: crate::profiler::hang::HangMonitorConfig,

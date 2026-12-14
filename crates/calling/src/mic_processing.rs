@@ -1,3 +1,4 @@
+#[cfg(not(target_vendor = "browseros"))]
 use libwebrtc::native::apm::AudioProcessingModule;
 
 /// What noise suppression removes while it is on. Teams also offers "Voice isolation", which
@@ -60,6 +61,7 @@ pub struct ApmConfig {
     pub noise_suppression: bool,
 }
 
+#[cfg(not(target_vendor = "browseros"))]
 impl ApmConfig {
     pub fn front_module(self) -> Option<AudioProcessingModule> {
         (self.echo_canceller || self.noise_suppression).then(|| {

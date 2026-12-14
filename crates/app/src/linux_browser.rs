@@ -17,7 +17,7 @@ const POLL_STEP: Duration = Duration::from_millis(100);
 const CHECK_WAIT: Duration = Duration::from_millis(250);
 const HIDE_POLL: Duration = Duration::from_millis(500);
 const META_EMAIL: &str = "me_email";
-#[cfg(target_os = "linux")]
+#[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
 const META_USER_ID: &str = "me_user_id";
 const HIDE_STABLE_CHECKS: u32 = 4;
 /// A refusal sooner than this after a guest window signed in means the window did not help: leave instead.
@@ -487,13 +487,13 @@ pub fn start(store: Arc<store::Store>, context: TeamsContext) -> Arc<dyn session
     });
     let _ = LINUX_BROWSER.set(browser.clone());
     // The identity broker holds work accounts only (ADR 0028).
-    #[cfg(target_os = "linux")]
+    #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
     if !personal {
         app_base::runtime::handle().spawn(browser::broker_sso(browser.clone(), move || {
             meta(META_USER_ID)
         }));
     }
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(not(all(target_os = "linux", not(target_vendor = "browseros"))))]
     let _ = meta;
     let (init_done_tx, init_done_rx) = watch::channel(false);
     let headless_notify = Arc::new(Notify::new());
@@ -589,7 +589,7 @@ pub fn start(store: Arc<store::Store>, context: TeamsContext) -> Arc<dyn session
     // Parking checks the MSAL cache over CDP, so it runs with a Chromium Work browser only.
     // macOS keeps the clock but never parks: nobody has run it there yet. Personal has no MSAL
     // cache to check (ADR 0031), so it never parks either.
-    if cfg!(target_os = "linux") && browser.bidi().is_none() && !personal {
+    if cfg!(all(target_os = "linux", not(target_vendor = "browseros"))) && browser.bidi().is_none() && !personal {
         linux_park::spawn(park.clone(), browser.clone(), endpoint);
     }
     Arc::new(LinuxTransport::new(

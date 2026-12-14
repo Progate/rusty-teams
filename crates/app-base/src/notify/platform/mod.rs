@@ -3,29 +3,29 @@ mod windows_impl;
 #[cfg(windows)]
 pub use windows_impl::*;
 
-#[cfg(target_os = "linux")]
+#[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
 mod linux_notifications;
 #[cfg(any(windows, target_os = "macos"))]
 mod tray_icon_impl;
 #[cfg(any(windows, target_os = "macos"))]
 pub use tray_icon_impl::Tray;
 
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(any(all(target_os = "linux", not(target_vendor = "browseros")), target_os = "macos"))]
 mod linux_sound;
-#[cfg(target_os = "linux")]
+#[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
 mod linux_tray;
 #[cfg(target_os = "macos")]
 mod macos_audio_device;
 #[cfg(not(windows))]
 mod stub;
-#[cfg(target_os = "linux")]
+#[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
 mod x11_input;
-#[cfg(target_os = "linux")]
+#[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
 pub use linux_notifications::{
     BusNotification, DesktopNotifications, NotificationEvent, NotificationImage,
     notifications_inhibited,
 };
-#[cfg(target_os = "linux")]
+#[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
 pub use linux_tray::Tray;
 #[cfg(not(windows))]
 pub use stub::*;

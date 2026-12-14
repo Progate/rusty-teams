@@ -16,28 +16,28 @@ mod recognizer;
 mod state;
 mod waveform;
 
-#[cfg(all(feature = "speech", not(target_family = "wasm")))]
+#[cfg(all(feature = "speech", not(all(target_family = "wasm", not(target_vendor = "browseros")))))]
 mod microphone;
-#[cfg(all(feature = "speech", not(target_family = "wasm")))]
+#[cfg(all(feature = "speech", not(all(target_family = "wasm", not(target_vendor = "browseros")))))]
 mod system;
 
 use std::rc::Rc;
 
 pub use button::SpeechButton;
-#[cfg(all(feature = "speech", not(target_family = "wasm")))]
+#[cfg(all(feature = "speech", not(all(target_family = "wasm", not(target_vendor = "browseros")))))]
 pub use microphone::Microphone;
 pub use recognizer::{
     AudioFormat, AudioInput, AudioSink, RecognitionSession, SpeechError, SpeechRecognizer,
     SpeechSink,
 };
 pub use state::{SpeechEvent, SpeechState, SpeechStatus};
-#[cfg(all(feature = "speech", not(target_family = "wasm")))]
+#[cfg(all(feature = "speech", not(all(target_family = "wasm", not(target_vendor = "browseros")))))]
 pub use system::SystemRecognizer;
 pub use waveform::SpeechWaveform;
 
 /// The input a [`SpeechState`] captures from unless told otherwise.
 fn default_input() -> Option<Rc<dyn AudioInput>> {
-    #[cfg(all(feature = "speech", not(target_family = "wasm")))]
+    #[cfg(all(feature = "speech", not(all(target_family = "wasm", not(target_vendor = "browseros")))))]
     return Some(Rc::new(Microphone::default()));
     #[allow(unreachable_code)]
     None

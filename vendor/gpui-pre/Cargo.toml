@@ -344,7 +344,7 @@ version = "1.1.0"
 version = "3.0"
 optional = true
 
-[target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dependencies.async-channel]
+[target.'cfg(all(all(target_arch = "wasm32", not(target_vendor = "browseros")), target_os = "unknown"))'.dependencies.async-channel]
 version = "2.5.0"
 default-features = false
 
@@ -361,14 +361,14 @@ package = "zed-scap"
 version = "0.5.2"
 features = ["metal"]
 
-[target.'cfg(not(all(target_arch = "wasm32", target_os = "unknown")))'.dependencies.async-channel]
+[target.'cfg(not(all(all(target_arch = "wasm32", not(target_vendor = "browseros")), target_os = "unknown")))'.dependencies.async-channel]
 version = "2.5.0"
 
-[target.'cfg(target_family = "wasm")'.dependencies.getrandom]
+[target.'cfg(all(target_family = "wasm", not(target_vendor = "browseros")))'.dependencies.getrandom]
 version = "0.3.4"
 features = ["wasm_js"]
 
-[target.'cfg(target_family = "wasm")'.dependencies.uuid]
+[target.'cfg(all(target_family = "wasm", not(target_vendor = "browseros")))'.dependencies.uuid]
 version = "1.1.2"
 features = [
     "v4",

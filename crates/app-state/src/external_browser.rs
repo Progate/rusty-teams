@@ -109,7 +109,7 @@ pub fn is_system_id(id: &str) -> bool {
 }
 
 fn discover_browsers() -> Vec<(String, String)> {
-    #[cfg(target_os = "linux")]
+    #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
     {
         const CANDIDATES: [(&str, &str); 6] = [
             ("google-chrome", "Google Chrome"),
@@ -148,7 +148,7 @@ fn discover_browsers() -> Vec<(String, String)> {
         }
         return found;
     }
-    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+    #[cfg(not(any(all(target_os = "linux", not(target_vendor = "browseros")), target_os = "macos")))]
     {
         Vec::new()
     }

@@ -8,7 +8,7 @@ use store::Sidebar;
 use teams_core::{ForcedAvailability, ForcedKind};
 
 use super::badge::{Badge, badge_for};
-#[cfg(target_os = "linux")]
+#[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
 use super::desktop_payload::{
     self, DesktopKey, DesktopPayload, MeetingLabels, MessageLabels, RingLabels, action,
 };
@@ -16,7 +16,7 @@ use super::incoming::IncomingTracker;
 use super::layout::{self, MEETING_HEIGHT, Slot, ring_height};
 use super::meeting_view::MeetingToastView;
 use super::platform::{self, NativeHandle, Tray, TrayCommand, TrayPresence, WorkArea};
-#[cfg(target_os = "linux")]
+#[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
 use super::platform::{
     BusNotification, DesktopNotifications, NotificationEvent, NotificationImage,
 };
@@ -116,19 +116,19 @@ pub struct NotificationCenter {
     hover_hold: bool,
     unread_mentions: HashSet<String>,
     tray: Option<Tray>,
-    #[cfg(target_os = "linux")]
+    #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
     desktop: Option<DesktopNotifications>,
-    #[cfg(target_os = "linux")]
+    #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
     desktop_close: Vec<String>,
-    #[cfg(target_os = "linux")]
+    #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
     desktop_published: HashSet<String>,
-    #[cfg(target_os = "linux")]
+    #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
     desktop_history: super::desktop_history::DesktopHistory,
-    #[cfg(target_os = "linux")]
+    #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
     desktop_targets: super::desktop_targets::DesktopTargets,
-    #[cfg(target_os = "linux")]
+    #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
     desktop_withdraw: Vec<String>,
-    #[cfg(target_os = "linux")]
+    #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
     desktop_avatar_cache: HashMap<String, (u64, NotificationImage)>,
     last_tray_presence: Option<TrayPresence>,
     app_icon: AppIcon,
@@ -213,23 +213,23 @@ impl NotificationCenter {
             hover_hold: false,
             unread_mentions: HashSet::new(),
             tray,
-            #[cfg(target_os = "linux")]
+            #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
             desktop: if app.read(cx).mode.demo {
                 None
             } else {
                 DesktopNotifications::start()
             },
-            #[cfg(target_os = "linux")]
+            #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
             desktop_close: Vec::new(),
-            #[cfg(target_os = "linux")]
+            #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
             desktop_published: HashSet::new(),
-            #[cfg(target_os = "linux")]
+            #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
             desktop_history: Default::default(),
-            #[cfg(target_os = "linux")]
+            #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
             desktop_targets: Default::default(),
-            #[cfg(target_os = "linux")]
+            #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
             desktop_withdraw: Vec::new(),
-            #[cfg(target_os = "linux")]
+            #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
             desktop_avatar_cache: HashMap::new(),
             last_tray_presence,
             app_icon,
@@ -371,7 +371,7 @@ impl NotificationCenter {
     pub fn start_in_background(&self, window: &mut Window, cx: &mut App) {
         match (&self.tray, self.main_native) {
             (Some(_), Some(native)) => platform::hide_window(native),
-            #[cfg(any(target_os = "linux", target_os = "macos"))]
+            #[cfg(any(all(target_os = "linux", not(target_vendor = "browseros")), target_os = "macos"))]
             (Some(_), None) => crate::main_window::hide(cx),
             _ => window.minimize_window(),
         }
@@ -386,7 +386,7 @@ impl NotificationCenter {
                 platform::hide_window(native);
                 true
             }
-            #[cfg(any(target_os = "linux", target_os = "macos"))]
+            #[cfg(any(all(target_os = "linux", not(target_vendor = "browseros")), target_os = "macos"))]
             (true, Some(_), None) => {
                 crate::main_window::mark_hiding(cx);
                 false
@@ -876,7 +876,7 @@ impl NotificationCenter {
     }
 
     fn finish_ring_card(&mut self, ring_id: u64, cx: &mut Context<Self>) {
-        #[cfg(target_os = "linux")]
+        #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
         {
             let still_ringing = self
                 .app
@@ -892,7 +892,7 @@ impl NotificationCenter {
     }
 
     fn sync_windows(&mut self, cx: &mut Context<Self>) {
-        #[cfg(target_os = "linux")]
+        #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
         if self.desktop.is_some() {
             self.sync_desktop(cx);
             self.sync_ring_cards(cx);
@@ -1176,7 +1176,7 @@ impl NotificationCenter {
     }
 
     fn drop_toast(&mut self, id: u64, cx: &mut Context<Self>) {
-        #[cfg(target_os = "linux")]
+        #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
         self.queue_desktop_close(DesktopKey::Message(id));
         let fast = self.animated(FAST_FADE);
         self.stack.dismiss(id, Instant::now(), fast);
@@ -1249,12 +1249,12 @@ impl NotificationCenter {
             || !self.call_windows.is_empty()
             || self.app.read(cx).rings.is_ringing()
             || !self.app.read(cx).meeting_toasts.is_empty();
-        #[cfg(target_os = "linux")]
+        #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
         let needs_sync = needs_sync
             || !self.desktop_close.is_empty()
             || !self.desktop_withdraw.is_empty()
             || !self.desktop_published.is_empty();
-        #[cfg(target_os = "linux")]
+        #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
         if self
             .desktop
             .as_ref()
@@ -1267,7 +1267,7 @@ impl NotificationCenter {
             self.desktop_targets = Default::default();
         }
         // Poll desktop actions before sync so dismiss/reply land in the same tick.
-        #[cfg(target_os = "linux")]
+        #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
         if self.desktop.is_some() {
             self.poll_desktop(cx);
         }
@@ -1312,12 +1312,12 @@ impl NotificationCenter {
         }
     }
 
-    #[cfg(target_os = "linux")]
+    #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
     fn queue_desktop_close(&mut self, key: DesktopKey) {
         self.desktop_close.push(key.replace_token());
     }
 
-    #[cfg(target_os = "linux")]
+    #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
     fn message_labels() -> MessageLabels {
         MessageLabels {
             mark_read: crate::i18n::tr("notify.mark_read"),
@@ -1325,7 +1325,7 @@ impl NotificationCenter {
         }
     }
 
-    #[cfg(target_os = "linux")]
+    #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
     fn ring_labels() -> RingLabels {
         RingLabels {
             decline: crate::i18n::tr("notify.decline"),
@@ -1335,7 +1335,7 @@ impl NotificationCenter {
         }
     }
 
-    #[cfg(target_os = "linux")]
+    #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
     fn meeting_labels() -> MeetingLabels {
         MeetingLabels {
             join: crate::i18n::tr("notify.join"),
@@ -1343,7 +1343,7 @@ impl NotificationCenter {
         }
     }
 
-    #[cfg(target_os = "linux")]
+    #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
     fn to_bus(payload: DesktopPayload, image: Option<NotificationImage>) -> BusNotification {
         BusNotification {
             logical_key: payload.key.replace_token(),
@@ -1362,7 +1362,7 @@ impl NotificationCenter {
         }
     }
 
-    #[cfg(target_os = "linux")]
+    #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
     fn avatar_notification_image(
         &mut self,
         state: &AppState,
@@ -1400,7 +1400,7 @@ impl NotificationCenter {
         Some(image)
     }
 
-    #[cfg(target_os = "linux")]
+    #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
     fn sync_desktop(&mut self, cx: &mut Context<Self>) {
         if self.desktop.is_none() {
             return;
@@ -1521,7 +1521,7 @@ impl NotificationCenter {
         self.desktop_published = visible_logical;
     }
 
-    #[cfg(target_os = "linux")]
+    #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
     fn poll_desktop(&mut self, cx: &mut Context<Self>) {
         let Some(desktop) = &self.desktop else {
             return;
@@ -1557,7 +1557,7 @@ impl NotificationCenter {
         }
     }
 
-    #[cfg(target_os = "linux")]
+    #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
     fn handle_desktop_action(
         &mut self,
         logical_key: &str,
@@ -1670,7 +1670,7 @@ impl NotificationCenter {
             if let Some(native) = self.main_native {
                 platform::hide_window(native);
             } else {
-                #[cfg(any(target_os = "linux", target_os = "macos"))]
+                #[cfg(any(all(target_os = "linux", not(target_vendor = "browseros")), target_os = "macos"))]
                 crate::main_window::hide(cx);
             }
         } else {
@@ -1692,7 +1692,7 @@ impl NotificationCenter {
     }
 
     fn raise_main_window(&mut self, cx: &mut Context<Self>) {
-        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        #[cfg(any(all(target_os = "linux", not(target_vendor = "browseros")), target_os = "macos"))]
         if crate::main_window::is_hidden(cx) {
             crate::main_window::show(cx);
             return;
@@ -1758,7 +1758,7 @@ impl NotificationCenter {
         let still_unread = unread_conversation_ids(&state.sidebar);
         self.unread_mentions
             .retain(|conversation_id| still_unread.contains(conversation_id.as_str()));
-        #[cfg(target_os = "linux")]
+        #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
         if self.desktop.is_some() {
             let showing: HashSet<&str> = self
                 .stack
@@ -1959,7 +1959,7 @@ impl NotificationCenter {
         }
     }
 
-    #[cfg(target_os = "linux")]
+    #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
     fn handle_expired_action(&mut self, id: u64, action_id: &str, cx: &mut Context<Self>) {
         let Some(target) = self.desktop_targets.get(id).cloned() else {
             return;
@@ -1974,7 +1974,7 @@ impl NotificationCenter {
         self.open_target(target, cx);
     }
 
-    #[cfg(target_os = "linux")]
+    #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
     fn open_target(
         &mut self,
         target: super::desktop_targets::DesktopTarget,
@@ -1992,7 +1992,7 @@ impl NotificationCenter {
         self.open_conversation(&target.conversation_id, target.message_id, cx);
     }
 
-    #[cfg(target_os = "linux")]
+    #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
     fn reply_to_target(&mut self, id: u64, text: String, cx: &mut Context<Self>) {
         let Some(target) = self.desktop_targets.get(id).cloned() else {
             return;
@@ -2192,10 +2192,10 @@ fn wrapped_lines(text: &str, width: f32, cx: &App) -> usize {
         .sum()
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
 const CLOSED_BY_USER: u32 = 2;
 
-#[cfg(target_os = "linux")]
+#[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
 fn parse_logical_key(key: &str) -> Option<DesktopKey> {
     let (kind, id) = key.split_once(':')?;
     let id = id.parse().ok()?;
@@ -2209,13 +2209,13 @@ fn parse_logical_key(key: &str) -> Option<DesktopKey> {
 
 fn ring_card_options(slot: Slot, area: WorkArea) -> WindowOptions {
     // Wayland treats PopUp as a normal toplevel, so Hyprland tiles ring and meeting cards.
-    #[cfg(target_os = "linux")]
+    #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
     {
         let mut options = popup_options(slot, area);
         options.kind = WindowKind::Floating;
         return options;
     }
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(not(all(target_os = "linux", not(target_vendor = "browseros"))))]
     popup_options(slot, area)
 }
 
@@ -2357,7 +2357,7 @@ mod tests {
         assert_eq!(options.kind, WindowKind::PopUp);
     }
 
-    #[cfg(target_os = "linux")]
+    #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
     #[test]
     fn linux_ring_card_is_a_floating_window() {
         use super::ring_card_options;
@@ -2400,7 +2400,7 @@ mod tests {
         );
     }
 
-    #[cfg(target_os = "linux")]
+    #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
     #[test]
     fn ring_card_close_token_matches_the_published_ring() {
         use super::DesktopKey;

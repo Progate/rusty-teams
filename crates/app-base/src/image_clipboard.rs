@@ -36,7 +36,7 @@ impl ClipboardImage {
         if !cx.is_test() && windows_clipboard::write(&self.png, &self.dib).is_ok() {
             return;
         }
-        #[cfg(target_os = "linux")]
+        #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
         if !cx.is_test() && cx.compositor_name() == "Wayland" && wayland_clipboard::write(&self.png)
         {
             return;
@@ -75,7 +75,7 @@ pub fn dib_bytes(rgba: &image::RgbaImage) -> Vec<u8> {
 
 // gpui's Wayland clipboard offers only text MIME types, so the PNG goes out over data control.
 // Compositors without that protocol make `write` return false, and the caller falls back to gpui.
-#[cfg(target_os = "linux")]
+#[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
 mod wayland_clipboard {
     use wl_clipboard_rs::copy::{MimeType, Options, Source};
 

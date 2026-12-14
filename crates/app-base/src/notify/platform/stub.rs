@@ -1,13 +1,13 @@
-#[cfg(not(target_os = "linux"))]
+#[cfg(not(all(target_os = "linux", not(target_vendor = "browseros"))))]
 use std::sync::Arc;
-#[cfg(not(target_os = "linux"))]
+#[cfg(not(all(target_os = "linux", not(target_vendor = "browseros"))))]
 use std::sync::atomic::AtomicBool;
 
 use gpui_kit::Window;
 
 use calling::ShareKind;
 
-#[cfg(not(target_os = "linux"))]
+#[cfg(not(all(target_os = "linux", not(target_vendor = "browseros"))))]
 use super::TrayCommand;
 use super::{NativeHandle, ScreenRect, ShareGeometry, WorkArea};
 use crate::notify::badge::Badge;
@@ -38,30 +38,30 @@ pub fn show_window_inactive(_handle: NativeHandle) {}
 
 pub fn exclude_from_capture(_handle: NativeHandle) {}
 
-#[cfg(target_os = "linux")]
+#[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
 pub fn make_window_click_through(window: &Window) {
     super::x11_input::make_input_transparent(window);
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
 pub fn window_transparency_available(window: &Window) -> bool {
     super::x11_input::window_transparency_available(window)
 }
 
-#[cfg(not(target_os = "linux"))]
+#[cfg(not(all(target_os = "linux", not(target_vendor = "browseros"))))]
 pub fn window_transparency_available(_window: &Window) -> bool {
     true
 }
 
-#[cfg(not(target_os = "linux"))]
+#[cfg(not(all(target_os = "linux", not(target_vendor = "browseros"))))]
 pub fn make_window_click_through(_window: &Window) {}
 
-#[cfg(target_os = "linux")]
+#[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
 pub fn set_window_icon(window: &Window, png: &[u8]) {
     super::x11_input::set_window_icon(window, png);
 }
 
-#[cfg(not(target_os = "linux"))]
+#[cfg(not(all(target_os = "linux", not(target_vendor = "browseros"))))]
 pub fn set_window_icon(_window: &Window, _png: &[u8]) {}
 
 pub fn window_minimized(_handle: NativeHandle) -> bool {
@@ -77,11 +77,11 @@ pub fn share_geometry(_kind: ShareKind, _id: u64) -> Option<ShareGeometry> {
 }
 
 pub fn system_quiet() -> bool {
-    #[cfg(target_os = "linux")]
+    #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
     {
         super::notifications_inhibited()
     }
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(not(all(target_os = "linux", not(target_vendor = "browseros"))))]
     {
         false
     }
@@ -97,25 +97,25 @@ pub fn stop_flash(_handle: NativeHandle) {}
 
 pub fn set_badge(_handle: NativeHandle, _badge: Option<&Badge>) {}
 
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(any(all(target_os = "linux", not(target_vendor = "browseros")), target_os = "macos"))]
 pub use super::linux_sound::{play_mp3, play_mp3_until, play_sound, set_sound_output};
 
-#[cfg(not(any(target_os = "linux", target_os = "macos")))]
+#[cfg(not(any(all(target_os = "linux", not(target_vendor = "browseros")), target_os = "macos")))]
 pub fn play_sound() {}
 
-#[cfg(not(any(target_os = "linux", target_os = "macos")))]
+#[cfg(not(any(all(target_os = "linux", not(target_vendor = "browseros")), target_os = "macos")))]
 pub fn set_sound_output(_device_key: Option<String>) {}
 
-#[cfg(not(any(target_os = "linux", target_os = "macos")))]
+#[cfg(not(any(all(target_os = "linux", not(target_vendor = "browseros")), target_os = "macos")))]
 pub fn play_mp3(_bytes: Vec<u8>) {}
 
-#[cfg(not(any(target_os = "linux", target_os = "macos")))]
+#[cfg(not(any(all(target_os = "linux", not(target_vendor = "browseros")), target_os = "macos")))]
 pub fn play_mp3_until(_bytes: Vec<u8>, _looped: bool, _stop: Arc<AtomicBool>) {}
 
-#[cfg(not(any(target_os = "linux", target_os = "macos")))]
+#[cfg(not(any(all(target_os = "linux", not(target_vendor = "browseros")), target_os = "macos")))]
 pub struct Tray;
 
-#[cfg(not(any(target_os = "linux", target_os = "macos")))]
+#[cfg(not(any(all(target_os = "linux", not(target_vendor = "browseros")), target_os = "macos")))]
 impl Tray {
     pub fn new(_presence: super::TrayPresence, _icon_png: &[u8]) -> Option<Self> {
         None

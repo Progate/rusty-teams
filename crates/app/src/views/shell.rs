@@ -647,7 +647,7 @@ impl AppShell {
                 });
             });
         }
-        #[cfg(any(windows, target_os = "linux"))]
+        #[cfg(any(windows, all(target_os = "linux", not(target_vendor = "browseros"))))]
         cx.spawn_in(window, async move |this, cx| {
             loop {
                 cx.background_executor().timer(updater::POLL_INTERVAL).await;
@@ -670,7 +670,7 @@ impl AppShell {
         shell
     }
 
-    #[cfg_attr(not(any(windows, target_os = "linux")), allow(dead_code))]
+    #[cfg_attr(not(any(windows, all(target_os = "linux", not(target_vendor = "browseros")))), allow(dead_code))]
     fn poll_update(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if matches!(
             self.update,
@@ -703,7 +703,7 @@ impl AppShell {
             in_call: self.state.read(cx).call.is_some(),
         });
         // On Linux only the user restarts: the update dialog or the title bar button.
-        if idle && cfg!(not(target_os = "linux")) {
+        if idle && cfg!(not(all(target_os = "linux", not(target_vendor = "browseros")))) {
             self.restart_into_update(cx);
         }
     }
@@ -1439,7 +1439,7 @@ impl Render for AppShell {
                     banner,
                     cx.listener(|this, _, _, cx| {
                         this.state.update(cx, |state, _| {
-                            #[cfg(any(target_os = "linux", target_os = "macos"))]
+                            #[cfg(any(all(target_os = "linux", not(target_vendor = "browseros")), target_os = "macos"))]
                             {
                                 let signing_in = matches!(
                                     state.connection,

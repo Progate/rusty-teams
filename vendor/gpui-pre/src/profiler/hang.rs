@@ -15,11 +15,11 @@ use std::time::Duration;
 use scheduler::Instant;
 use serde::Serialize;
 
-#[cfg(not(target_family = "wasm"))]
+#[cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))]
 mod monitor;
-#[cfg(not(target_family = "wasm"))]
+#[cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))]
 pub(crate) use monitor::HangMonitor;
-#[cfg(not(target_family = "wasm"))]
+#[cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))]
 pub use monitor::{HangMonitorConfig, HangMonitorError, HangMonitorPoll, HangMonitorPollReason};
 
 /// Version of the power/visibility-aware measurement rules.

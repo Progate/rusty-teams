@@ -1,8 +1,8 @@
 use crate::TestSupportExt as _;
-#[cfg(not(target_family = "wasm"))]
+#[cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))]
 use std::time::Instant;
 use std::{cell::RefCell, collections::VecDeque, rc::Rc, time::Duration};
-#[cfg(target_family = "wasm")]
+#[cfg(all(target_family = "wasm", not(target_vendor = "browseros")))]
 use web_time::Instant;
 
 use gpui::{

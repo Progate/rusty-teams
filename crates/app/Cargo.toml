@@ -19,7 +19,6 @@ gpui-kit = { workspace = true, features = ["test-support"] }
 tempfile.workspace = true
 
 [dependencies]
-arboard = { version = "3.7", default-features = false, features = ["wayland-data-control"] }
 app-base.workspace = true
 app-call-model.workspace = true
 app-state.workspace = true
@@ -53,7 +52,11 @@ libc = "0.2"
 [target.'cfg(windows)'.dependencies]
 webview.workspace = true
 
-[target.'cfg(target_os = "linux")'.dependencies]
+# BrowserOS には隠して操る Teams の Web も Wayland の貼り付け板も無い（`--demo` だけを動かす。貼り付け板は windowserver）
+[target.'cfg(not(target_vendor = "browseros"))'.dependencies]
+arboard = { version = "3.7", default-features = false, features = ["wayland-data-control"] }
+
+[target.'cfg(all(target_os = "linux", not(target_vendor = "browseros")))'.dependencies]
 browser.workspace = true
 
 [target.'cfg(target_os = "macos")'.dependencies]

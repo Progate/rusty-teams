@@ -9,6 +9,8 @@ use gpui::{
 use super::WaylandConnection;
 #[cfg(feature = "x11")]
 use super::X11Connection;
+#[cfg(target_vendor = "browseros")]
+use super::BrowserOsConnection;
 use super::{HeadlessConnection, LinuxKeyboardLayout};
 
 /// Returns the display server `environment` selects among the windowed modes in `modes`:
@@ -17,7 +19,7 @@ use super::{HeadlessConnection, LinuxKeyboardLayout};
     not(any(feature = "wayland", feature = "x11")),
     allow(
         unused_variables,
-        reason = "no windowed modes without a display backend"
+        reason = "no windowed modes without a display backend, and BrowserOS needs no address"
     )
 )]
 pub(crate) fn select_backend(
@@ -26,6 +28,11 @@ pub(crate) fn select_backend(
 ) -> Option<Backend> {
     let is_set =
         |value: &Option<std::ffi::OsString>| value.as_ref().is_some_and(|value| !value.is_empty());
+    // BrowserOS の窓は windowserver からもらう。場所は X と同じく `DISPLAY` で言い、無ければ既定の場所（127.0.0.1:6000）
+    #[cfg(target_vendor = "browseros")]
+    if modes.intersects(WindowingModes::X11 | WindowingModes::WAYLAND) {
+        return Some(Backend::BrowserOs);
+    }
     #[cfg(feature = "wayland")]
     if modes.contains(WindowingModes::WAYLAND) && is_set(&environment.wayland_display) {
         return Some(Backend::Wayland);
@@ -40,6 +47,8 @@ pub(crate) fn select_backend(
 /// A display server that [`DisplayConnection`] can connect to.
 #[derive(Clone, Copy)]
 pub(crate) enum Backend {
+    #[cfg(target_vendor = "browseros")]
+    BrowserOs,
     #[cfg(feature = "wayland")]
     Wayland,
     #[cfg(feature = "x11")]
@@ -65,6 +74,8 @@ pub(crate) enum Backend {
 /// session-independent: the executors, the text system, callbacks and the power listener.
 pub(crate) enum DisplayConnection {
     Headless(HeadlessConnection),
+    #[cfg(target_vendor = "browseros")]
+    BrowserOs(BrowserOsConnection),
     #[cfg(feature = "wayland")]
     Wayland(WaylandConnection),
     #[cfg(feature = "x11")]
@@ -80,6 +91,8 @@ macro_rules! dispatch {
     ($self:expr, $connection:ident => $connected:expr, headless($state:pat) => $headless:expr) => {
         match $self {
             DisplayConnection::Headless($state) => $headless,
+            #[cfg(target_vendor = "browseros")]
+            DisplayConnection::BrowserOs($connection) => $connected,
             #[cfg(feature = "wayland")]
             DisplayConnection::Wayland($connection) => $connected,
             #[cfg(feature = "x11")]
@@ -89,7 +102,7 @@ macro_rules! dispatch {
 }
 
 #[cfg_attr(
-    not(any(feature = "wayland", feature = "x11")),
+    not(any(feature = "wayland", feature = "x11", target_vendor = "browseros")),
     allow(
         unused_variables,
         reason = "only headless mode exists without a display backend"

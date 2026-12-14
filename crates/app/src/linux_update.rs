@@ -86,7 +86,7 @@ pub fn checks_releases() -> bool {
     if app_base::updater::updates_disabled() {
         return false;
     }
-    #[cfg(target_os = "linux")]
+    #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
     {
         let flatpak = std::env::var_os("FLATPAK_ID");
         if flatpak.is_some_and(|id| !id.is_empty()) {
@@ -99,11 +99,11 @@ pub fn checks_releases() -> bool {
 /// Linux under `~/.local` replaces itself after the user agrees. Windows does that
 /// quietly from the shell poll, so this module does not download there.
 fn installed_release() -> Option<&'static str> {
-    #[cfg(target_os = "linux")]
+    #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
     {
         crate::linux_install::updatable_release()
     }
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(not(all(target_os = "linux", not(target_vendor = "browseros"))))]
     {
         None
     }

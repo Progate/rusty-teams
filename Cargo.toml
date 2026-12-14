@@ -46,6 +46,25 @@ webview = { path = "crates/webview" }
 browser = { path = "crates/browser" }
 
 [patch.crates-io]
+blocking = { git = "https://github.com/Progate/blocking", rev = "26854ae2eb9640491ce1cce59cf48138ec254854" }
+gpui-kit-assets = { path = "vendor/gpui-kit-assets" }
+gpui-pre-reqwest-client = { path = "vendor/gpui-pre-reqwest-client" }
+gpui-pre-reqwest = { path = "vendor/gpui-pre-reqwest" }
+gpui-pre-platform = { path = "vendor/gpui-pre-platform" }
+gpui-kit = { path = "vendor/gpui-kit" }
+dirs = { git = "https://github.com/Progate/dirs-rs", rev = "b0fe272dbc61d85d0b86b7813dc9d1f150c4c490" }
+libc = { git = "https://github.com/Progate/rust-libc", rev = "1d8b649b6e1fe571bada9fc778654887658e1fa2" }
+socket2 = { path = "vendor/socket2" }
+async-channel = { path = "vendor/async-channel" }
+tokio = { path = "vendor/tokio" }
+instant = { path = "vendor/instant" }
+gpui-pre-scheduler = { path = "vendor/gpui-pre-scheduler" }
+mio = { git = "https://github.com/Progate/mio", rev = "e81f316c2ee339205eb335beebc1748f86d7cc54" }
+event-listener = { path = "vendor/event-listener" }
+event-listener-strategy = { path = "vendor/event-listener-strategy" }
+async-lock = { path = "vendor/async-lock" }
+rustix = { git = "https://github.com/Progate/rustix", rev = "69a667d09f77958d0485f7fbe58844f6dd79f4b6" }
+linux-raw-sys = { git = "https://github.com/Progate/linux-raw-sys", rev = "3ad56fff7388ad6933c7ee7a91c51dd2220c1ef9" }
 gpui-base = { path = "vendor/gpui-base" }
 gpui-component = { path = "vendor/gpui-component" }
 gpui-pre = { path = "vendor/gpui-pre" }

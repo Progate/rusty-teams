@@ -3,21 +3,21 @@
 use gpui_kit::component::window_corner_radii;
 use gpui_kit::{App, Corners, Pixels, Styled, Window};
 
-#[cfg(any(target_os = "linux", test))]
+#[cfg(any(all(target_os = "linux", not(target_vendor = "browseros")), test))]
 /// GTK 4 windows under libadwaita (`window.csd { border-radius: var(--window-radius) }`,
 /// `--window-radius: 15px` in libadwaita 1.9).
 const GNOME_WINDOW_RADIUS: f32 = 15.;
-#[cfg(any(target_os = "linux", test))]
+#[cfg(any(all(target_os = "linux", not(target_vendor = "browseros")), test))]
 /// Other desktops round their windows less.
 const OTHER_WINDOW_RADIUS: f32 = 12.;
 
 /// The frame's corner radius on this desktop.
-#[cfg(target_os = "linux")]
+#[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
 pub fn window_corner_radius() -> f32 {
     corner_radius_for(std::env::var("XDG_CURRENT_DESKTOP").ok().as_deref())
 }
 
-#[cfg(any(target_os = "linux", test))]
+#[cfg(any(all(target_os = "linux", not(target_vendor = "browseros")), test))]
 /// `XDG_CURRENT_DESKTOP` lists the desktop's names, e.g. `ubuntu:GNOME`.
 fn corner_radius_for(desktop: Option<&str>) -> f32 {
     let gnome = desktop.is_some_and(|desktop| {

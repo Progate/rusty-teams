@@ -127,7 +127,7 @@ fn system_idle() -> Option<Duration> {
     })
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
 fn system_idle() -> Option<Duration> {
     crate::linux_idle::system_idle()
 }
@@ -160,7 +160,7 @@ fn idle_from_seconds(seconds: f64) -> Option<Duration> {
     Duration::try_from_secs_f64(seconds).ok()
 }
 
-#[cfg(not(any(windows, target_os = "linux", target_os = "macos")))]
+#[cfg(not(any(windows, all(target_os = "linux", not(target_vendor = "browseros")), target_os = "macos")))]
 fn system_idle() -> Option<Duration> {
     None
 }

@@ -52,10 +52,10 @@ const KEYRING_WAIT: Duration = Duration::from_secs(5);
 /// so a file that never goes does not remove every new sign-in after it.
 const MAX_ATTEMPTS: u32 = 3;
 /// The browser gets this long to close by itself before it is killed.
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(any(all(target_os = "linux", not(target_vendor = "browseros")), target_os = "macos"))]
 const BROWSER_CLOSE_WAIT: Duration = Duration::from_secs(4);
 /// Close, kill, wait for the port and the profile lock: the whole stop.
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(any(all(target_os = "linux", not(target_vendor = "browseros")), target_os = "macos"))]
 const BROWSER_STOP_WAIT: Duration = Duration::from_secs(15);
 
 /// Asks before signing out; the dialog says what goes away and that a call ends.
@@ -199,7 +199,7 @@ fn attempts(marker_text: &str) -> u32 {
 /// Removes the session and the account's files of both contexts. Returns what could not be
 /// removed.
 fn remove_account(data_dir: &Path) -> Vec<String> {
-    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[cfg(any(all(target_os = "linux", not(target_vendor = "browseros")), target_os = "macos"))]
     {
         let running = stop_sign_in_browsers();
         if !running.is_empty() {
@@ -214,7 +214,7 @@ fn remove_account(data_dir: &Path) -> Vec<String> {
     remove_caldav_passwords(&account_paths(data_dir));
     // Listed after the caches were read: opening one may have left its journal files.
     let mut targets = account_paths(data_dir);
-    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[cfg(any(all(target_os = "linux", not(target_vendor = "browseros")), target_os = "macos"))]
     targets.extend(browser_profiles());
     #[cfg(windows)]
     targets.extend(WEBVIEW_FOLDERS.map(|name| data_dir.join(name)));
@@ -288,7 +288,7 @@ fn remove_caldav_passwords(targets: &[PathBuf]) {
 
 /// The managed sign-in browser profiles of both contexts (Chromium and Firefox), their mode
 /// files and the MCAS marker of the old tenant.
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(any(all(target_os = "linux", not(target_vendor = "browseros")), target_os = "macos"))]
 fn browser_profiles() -> Vec<PathBuf> {
     let Some(config) =
         crate::linux_browser::account_browser_config(app_base::account_context::TeamsContext::Work)
@@ -301,7 +301,7 @@ fn browser_profiles() -> Vec<PathBuf> {
     profile_paths(parent)
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(any(all(target_os = "linux", not(target_vendor = "browseros")), target_os = "macos"))]
 fn profile_paths(parent: &Path) -> Vec<PathBuf> {
     use app_base::account_context::TeamsContext;
     [
@@ -325,7 +325,7 @@ fn profile_paths(parent: &Path) -> Vec<PathBuf> {
 /// The previous process stops its browser when it quits. A browser still running on the
 /// profile would keep the old session in memory and write it back, so it is stopped first,
 /// and killed when it does not close.
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(any(all(target_os = "linux", not(target_vendor = "browseros")), target_os = "macos"))]
 fn stop_sign_in_browsers() -> Vec<String> {
     use app_base::account_context::TeamsContext;
     let mut errors = Vec::new();
@@ -459,7 +459,7 @@ mod tests {
         assert!(!custom_session(arguments(&["teams", "--channels-tab"])));
     }
 
-    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[cfg(any(all(target_os = "linux", not(target_vendor = "browseros")), target_os = "macos"))]
     #[test]
     fn both_contexts_go_with_their_browser_profiles_and_mode_and_tenant_files() {
         let names: Vec<String> = super::profile_paths(std::path::Path::new("/data"))

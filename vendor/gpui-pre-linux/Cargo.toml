@@ -76,6 +76,15 @@ name = "gpui_linux"
 path = "src/gpui_linux.rs"
 doctest = false
 
+# BrowserOS（wasm32-browseros-linux-musl）は windowserver に窓をもらい、CPU で塗る（→ src/linux/browseros/）。
+# 文字の組版は gpui-pre-wgpu の cosmic_text_system だけを使う（BrowserOS では wgpu を引かない）
+[target.'cfg(target_vendor = "browseros")'.dependencies.gpui_wgpu]
+version = "=0.3.8"
+package = "gpui-pre-wgpu"
+
+[target.'cfg(target_vendor = "browseros")'.dependencies.rayon]
+version = "1"
+
 [target.'cfg(any(target_os = "linux", target_os = "freebsd"))'.dependencies.accesskit]
 version = "0.24.0"
 features = ["enumn"]

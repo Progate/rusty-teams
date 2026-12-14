@@ -9,10 +9,10 @@ use crate::app_state::AppState;
 /// The watcher, running while a call is, and what it last saw.
 #[derive(Default)]
 pub struct SystemMic {
-    #[cfg(target_os = "linux")]
+    #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
     watch: Option<app_base::linux_mic_mute::MicMuteWatch>,
     /// The switch as last read; a call that starts later mutes when it is on.
-    #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+    #[cfg_attr(not(all(target_os = "linux", not(target_vendor = "browseros"))), allow(dead_code))]
     system_muted: bool,
     /// The switch muted the call, so the switch may unmute it. A mute the user chose in the
     /// call stays theirs.
@@ -45,7 +45,7 @@ impl AppState {
         if self.mode.demo || cfg!(test) {
             return;
         }
-        #[cfg(target_os = "linux")]
+        #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
         {
             if self.system_mic.watch.is_some() {
                 if self.system_mic.system_muted {
@@ -67,7 +67,7 @@ impl AppState {
             })
             .detach();
         }
-        #[cfg(not(target_os = "linux"))]
+        #[cfg(not(all(target_os = "linux", not(target_vendor = "browseros"))))]
         let _ = cx;
     }
 
@@ -84,7 +84,7 @@ impl AppState {
         self.system_mic.by_switch = false;
     }
 
-    #[cfg(target_os = "linux")]
+    #[cfg(all(target_os = "linux", not(target_vendor = "browseros")))]
     fn apply_system_mic(&mut self, system_muted: bool, flipped: bool) {
         // A reading that was queued when the watcher ended.
         if self.system_mic.watch.is_none() {

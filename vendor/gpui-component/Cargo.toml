@@ -383,150 +383,150 @@ package = "gpui-pre"
 [dev-dependencies.indoc]
 version = "2"
 
-[target.'cfg(not(target_family = "wasm"))'.dependencies.cpal]
+[target.'cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))'.dependencies.cpal]
 version = "0.15.3"
 optional = true
 
-[target.'cfg(not(target_family = "wasm"))'.dependencies.smol]
+[target.'cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))'.dependencies.smol]
 version = "2"
 
-[target.'cfg(not(target_family = "wasm"))'.dependencies.tree-sitter]
+[target.'cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))'.dependencies.tree-sitter]
 version = "0.26.13"
 optional = true
 
-[target.'cfg(not(target_family = "wasm"))'.dependencies.tree-sitter-astro-next]
+[target.'cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))'.dependencies.tree-sitter-astro-next]
 version = "0.1.1"
 optional = true
 
-[target.'cfg(not(target_family = "wasm"))'.dependencies.tree-sitter-bash]
+[target.'cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))'.dependencies.tree-sitter-bash]
 version = "0.23.3"
 optional = true
 
-[target.'cfg(not(target_family = "wasm"))'.dependencies.tree-sitter-c]
+[target.'cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))'.dependencies.tree-sitter-c]
 version = "0.24.1"
 optional = true
 
-[target.'cfg(not(target_family = "wasm"))'.dependencies.tree-sitter-c-sharp]
+[target.'cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))'.dependencies.tree-sitter-c-sharp]
 version = "0.23.1"
 optional = true
 
-[target.'cfg(not(target_family = "wasm"))'.dependencies.tree-sitter-cmake]
+[target.'cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))'.dependencies.tree-sitter-cmake]
 version = "0.7.1"
 optional = true
 
-[target.'cfg(not(target_family = "wasm"))'.dependencies.tree-sitter-cpp]
+[target.'cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))'.dependencies.tree-sitter-cpp]
 version = "0.23.4"
 optional = true
 
-[target.'cfg(not(target_family = "wasm"))'.dependencies.tree-sitter-css]
+[target.'cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))'.dependencies.tree-sitter-css]
 version = "0.23.2"
 optional = true
 
-[target.'cfg(not(target_family = "wasm"))'.dependencies.tree-sitter-diff]
+[target.'cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))'.dependencies.tree-sitter-diff]
 version = "0.1.0"
 optional = true
 
-[target.'cfg(not(target_family = "wasm"))'.dependencies.tree-sitter-elixir]
+[target.'cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))'.dependencies.tree-sitter-elixir]
 version = "0.3"
 optional = true
 
-[target.'cfg(not(target_family = "wasm"))'.dependencies.tree-sitter-embedded-template]
+[target.'cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))'.dependencies.tree-sitter-embedded-template]
 version = "0.23.0"
 optional = true
 
-[target.'cfg(not(target_family = "wasm"))'.dependencies.tree-sitter-go]
+[target.'cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))'.dependencies.tree-sitter-go]
 version = "0.23.4"
 optional = true
 
-[target.'cfg(not(target_family = "wasm"))'.dependencies.tree-sitter-graphql]
+[target.'cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))'.dependencies.tree-sitter-graphql]
 version = "0.1.0"
 optional = true
 
-[target.'cfg(not(target_family = "wasm"))'.dependencies.tree-sitter-html]
+[target.'cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))'.dependencies.tree-sitter-html]
 version = "0.23.2"
 optional = true
 
-[target.'cfg(not(target_family = "wasm"))'.dependencies.tree-sitter-java]
+[target.'cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))'.dependencies.tree-sitter-java]
 version = "0.23.5"
 optional = true
 
-[target.'cfg(not(target_family = "wasm"))'.dependencies.tree-sitter-javascript]
+[target.'cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))'.dependencies.tree-sitter-javascript]
 version = "0.23.1"
 optional = true
 
-[target.'cfg(not(target_family = "wasm"))'.dependencies.tree-sitter-jsdoc]
+[target.'cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))'.dependencies.tree-sitter-jsdoc]
 version = "0.23.2"
 optional = true
 
-[target.'cfg(not(target_family = "wasm"))'.dependencies.tree-sitter-json]
+[target.'cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))'.dependencies.tree-sitter-json]
 version = "0.24.8"
 optional = true
 
-[target.'cfg(not(target_family = "wasm"))'.dependencies.tree-sitter-kotlin-sg]
+[target.'cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))'.dependencies.tree-sitter-kotlin-sg]
 version = "0.4.0"
 optional = true
 
-[target.'cfg(not(target_family = "wasm"))'.dependencies.tree-sitter-lua]
+[target.'cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))'.dependencies.tree-sitter-lua]
 version = "0.4.1"
 optional = true
 
-[target.'cfg(not(target_family = "wasm"))'.dependencies.tree-sitter-make]
+[target.'cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))'.dependencies.tree-sitter-make]
 version = "1.1.1"
 optional = true
 
-[target.'cfg(not(target_family = "wasm"))'.dependencies.tree-sitter-md]
+[target.'cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))'.dependencies.tree-sitter-md]
 version = "0.5.1"
 optional = true
 
-[target.'cfg(not(target_family = "wasm"))'.dependencies.tree-sitter-php]
+[target.'cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))'.dependencies.tree-sitter-php]
 version = "0.24.2"
 optional = true
 
-[target.'cfg(not(target_family = "wasm"))'.dependencies.tree-sitter-proto]
+[target.'cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))'.dependencies.tree-sitter-proto]
 version = "0.2.0"
 optional = true
 
-[target.'cfg(not(target_family = "wasm"))'.dependencies.tree-sitter-python]
+[target.'cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))'.dependencies.tree-sitter-python]
 version = "0.23.6"
 optional = true
 
-[target.'cfg(not(target_family = "wasm"))'.dependencies.tree-sitter-ruby]
+[target.'cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))'.dependencies.tree-sitter-ruby]
 version = "0.23.1"
 optional = true
 
-[target.'cfg(not(target_family = "wasm"))'.dependencies.tree-sitter-rust]
+[target.'cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))'.dependencies.tree-sitter-rust]
 version = "0.24.0"
 optional = true
 
-[target.'cfg(not(target_family = "wasm"))'.dependencies.tree-sitter-scala]
+[target.'cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))'.dependencies.tree-sitter-scala]
 version = "0.23.4"
 optional = true
 
-[target.'cfg(not(target_family = "wasm"))'.dependencies.tree-sitter-sequel]
+[target.'cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))'.dependencies.tree-sitter-sequel]
 version = "0.3.8"
 optional = true
 
-[target.'cfg(not(target_family = "wasm"))'.dependencies.tree-sitter-svelte-next]
+[target.'cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))'.dependencies.tree-sitter-svelte-next]
 version = "0.1.1"
 optional = true
 
-[target.'cfg(not(target_family = "wasm"))'.dependencies.tree-sitter-swift]
+[target.'cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))'.dependencies.tree-sitter-swift]
 version = "0.7.0"
 optional = true
 
-[target.'cfg(not(target_family = "wasm"))'.dependencies.tree-sitter-toml-ng]
+[target.'cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))'.dependencies.tree-sitter-toml-ng]
 version = "0.7.0"
 optional = true
 
-[target.'cfg(not(target_family = "wasm"))'.dependencies.tree-sitter-typescript]
+[target.'cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))'.dependencies.tree-sitter-typescript]
 version = "0.23.2"
 optional = true
 
-[target.'cfg(not(target_family = "wasm"))'.dependencies.tree-sitter-yaml]
+[target.'cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))'.dependencies.tree-sitter-yaml]
 version = "0.7.1"
 optional = true
 
-[target.'cfg(not(target_family = "wasm"))'.dependencies.tree-sitter-zig]
+[target.'cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))'.dependencies.tree-sitter-zig]
 version = "1.1.2"
 optional = true
 

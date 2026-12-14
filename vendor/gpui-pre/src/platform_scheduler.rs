@@ -7,7 +7,7 @@ use scheduler::{
     Clock, LocalExecutor, Priority, Scheduler, SessionId, Task, TestScheduler, Timer,
     spawn_dedicated_thread,
 };
-#[cfg(not(target_family = "wasm"))]
+#[cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))]
 use std::task::{Context, Poll};
 use std::{
     any::Any,
@@ -66,7 +66,7 @@ impl PlatformScheduler {
 }
 
 impl Scheduler for PlatformScheduler {
-    #[cfg(not(target_family = "wasm"))]
+    #[cfg(not(all(target_family = "wasm", not(target_vendor = "browseros"))))]
     fn block(
         &self,
         _session_id: Option<SessionId>,
@@ -189,7 +189,7 @@ impl Clock for PlatformClock {
     }
 }
 
-#[cfg(all(test, not(target_family = "wasm")))]
+#[cfg(all(test, not(all(target_family = "wasm", not(target_vendor = "browseros")))))]
 mod tests {
     use super::*;
     use crate::RunnableVariant;
