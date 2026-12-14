@@ -45,13 +45,16 @@ mio duplicate descriptors themselves.
 
 | crate | fork |
 | --- | --- |
-| libc | Progate/rust-libc: the target's syscall numbers |
+| libc | Progate/rust-libc: BrowserOS's musl read with the riscv32 definitions (upstream reads wasm32 musl as WALI) |
 | mio | Progate/mio `browseros-1.2.5`: epoll on this target, `try_clone` by `fcntl` |
 | rustix, linux-raw-sys | Progate/rustix, Progate/linux-raw-sys |
 | blocking | Progate/blocking: a thread pool on this target |
 | dirs | Progate/dirs-rs |
 
 ## App crates
+
+The Microsoft Teams logo (`crates/app/assets/icon/microsoft-teams-256.png`) is not built in on BrowserOS, and the
+app icon setting offers only the Rusty Teams icon (`crates/app-base/src/appearance.rs`).
 
 `crates/app`, `crates/app-base` and `crates/app-state` keep their Linux-only parts (the hidden Teams web
 login, Wayland and X11 clipboard and notification paths, PulseAudio) under

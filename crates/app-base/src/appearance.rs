@@ -12,8 +12,12 @@ pub const ZOOM_STEPS: [f32; 14] = [
 ];
 pub const DEFAULT_ZOOM: f32 = 1.;
 const RUSTY_TEAMS_ICON_PNG: &[u8] = include_bytes!("../../app/assets/icon/teams-fast-256.png");
+#[cfg(not(target_vendor = "browseros"))]
 const MICROSOFT_TEAMS_ICON_PNG: &[u8] =
     include_bytes!("../../app/assets/icon/microsoft-teams-256.png");
+// BrowserOS 向けの配布物には Microsoft の商標のロゴを入れない。選択肢からも外す（`AppIcon::ALL`）
+#[cfg(target_vendor = "browseros")]
+const MICROSOFT_TEAMS_ICON_PNG: &[u8] = RUSTY_TEAMS_ICON_PNG;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum AppIcon {
@@ -23,7 +27,10 @@ pub enum AppIcon {
 }
 
 impl AppIcon {
+    #[cfg(not(target_vendor = "browseros"))]
     pub const ALL: [AppIcon; 2] = [AppIcon::RustyTeams, AppIcon::MicrosoftTeams];
+    #[cfg(target_vendor = "browseros")]
+    pub const ALL: [AppIcon; 1] = [AppIcon::RustyTeams];
 
     pub fn key(self) -> &'static str {
         match self {
