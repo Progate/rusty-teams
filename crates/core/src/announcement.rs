@@ -41,6 +41,16 @@ pub fn teams_theme(color: &str) -> String {
         .to_string()
 }
 
+/// The chat service stores a color as its index, while Graph returns its name.
+fn teams_color(theme: &str) -> String {
+    theme
+        .parse::<usize>()
+        .ok()
+        .and_then(|index| TEAMS_THEMES.get(index))
+        .unwrap_or(&theme)
+        .to_string()
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AnnouncementBanner {
     pub title: String,
@@ -72,6 +82,12 @@ impl AnnouncementBanner {
             .and_then(|details| {
                 image_source(details, "croppedImage")
                     .or_else(|| image_source(details, "originalImage"))
+            })
+            .or_else(|| {
+                content.get("imageData").and_then(|image_data| {
+                    image_source(image_data, "croppedImage")
+                        .or_else(|| image_source(image_data, "origImage"))
+                })
             });
         let background = match image {
             Some(url) => BannerBackground::Image(url),
@@ -79,8 +95,14 @@ impl AnnouncementBanner {
                 details
                     .and_then(|details| details.get(COLOR_THEME))
                     .and_then(Value::as_str)
-                    .unwrap_or(DEFAULT_BANNER_COLOR)
-                    .to_owned(),
+                    .map(str::to_owned)
+                    .or_else(|| {
+                        content
+                            .get(COLOR_THEME)
+                            .and_then(Value::as_str)
+                            .map(teams_color)
+                    })
+                    .unwrap_or_else(|| DEFAULT_BANNER_COLOR.to_owned()),
             ),
         };
         Some(AnnouncementBanner { title, background })
@@ -133,7 +155,7 @@ impl AnnouncementBanner {
 
     /// The chat service `cards` property Teams web renders; `image` is the uploaded background.
     pub fn teams_cards(&self, image: Option<&TeamsBannerImage>) -> String {
-        let content = match (image, &self.background) {
+        let mut content = match (image, &self.background) {
             (Some(image), _) => json!({ "imageData": {
                 "origImage": { "id": image.object_id, "src": image.url },
                 "croppedImage": {
@@ -147,6 +169,7 @@ impl AnnouncementBanner {
             (None, BannerBackground::Color(color)) => json!({ COLOR_THEME: teams_theme(color) }),
             (None, _) => json!({ COLOR_THEME: teams_theme(DEFAULT_BANNER_COLOR) }),
         };
+        content["title"] = json!(self.title);
         json!([{
             "appId": ANNOUNCEMENT_APP_ID,
             "contentType": ANNOUNCEMENT_BANNER_TYPE,
@@ -171,6 +194,7 @@ fn image_source(details: &Value, key: &str) -> Option<String> {
     found
         .get("source")
         .or_else(|| found.get("url"))
+        .or_else(|| found.get("src"))
         .and_then(Value::as_str)
         .filter(|url| url.starts_with("https://"))
         .map(str::to_owned)
@@ -230,7 +254,14 @@ mod tests {
         let cards: Value = serde_json::from_str(&banner.teams_cards(None)).unwrap();
         assert_eq!(cards[0]["appId"], ANNOUNCEMENT_APP_ID);
         assert_eq!(cards[0]["contentType"], ANNOUNCEMENT_BANNER_TYPE);
-        assert_eq!(cards[0]["content"], json!({"colorTheme": "7"}));
+        assert_eq!(
+            cards[0]["content"],
+            json!({"colorTheme": "7", "title": "Ship it"})
+        );
+        assert_eq!(
+            AnnouncementBanner::parse(&cards[0]["content"].to_string()),
+            Some(banner.clone())
+        );
         let image = TeamsBannerImage {
             object_id: "0-a".into(),
             url: "https://ams.test/0-a".into(),
