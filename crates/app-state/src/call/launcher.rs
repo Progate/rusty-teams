@@ -26,6 +26,7 @@ const READY_WAIT: Duration = Duration::from_secs(30);
 
 pub struct CallLauncher {
     engine: watch::Sender<Option<CallEngine>>,
+    session: watch::Sender<Option<Session>>,
     default_camera: Mutex<DeviceChoice>,
     default_mic: Mutex<MicSettings>,
 }
@@ -38,15 +39,24 @@ impl CallLauncher {
     ) -> Arc<CallLauncher> {
         let launcher = Arc::new(CallLauncher {
             engine: watch::channel(None).0,
+            session: watch::channel(None).0,
             default_camera: Mutex::new(DeviceChoice::SystemDefault),
             default_mic: Mutex::new(MicSettings::default()),
         });
         let running = launcher.clone();
         // Kept across retries: a fresh session would forget the token cooldown and reload the tabs each try.
         let sessions = Arc::new(OnceCell::new());
+        let session_updates = running.session.clone();
         crate::runtime::handle().spawn(async move {
             let (engine, mut events) = start_with_retry(
-                || start_engine(transport.clone(), sessions.clone(), ringable),
+                || {
+                    start_engine(
+                        transport.clone(),
+                        sessions.clone(),
+                        session_updates.clone(),
+                        ringable,
+                    )
+                },
                 &START_RETRY_STEPS,
                 START_RETRY_STEADY,
             )
@@ -68,6 +78,12 @@ impl CallLauncher {
 
     async fn ready_engine(&self) -> Option<CallEngine> {
         wait_until_ready(self.engine.subscribe(), READY_WAIT).await
+    }
+
+    /// Session for calendar and Graph requests. These do not use the calling engine, which may
+    /// stay unavailable where calls themselves are unsupported.
+    async fn ready_session(&self) -> Option<Session> {
+        wait_until_ready(self.session.subscribe(), READY_WAIT).await
     }
 
     fn start_when_ready(&self, spec: CallSpec, kind: OutgoingKind) -> CallHandle {
@@ -164,10 +180,9 @@ impl CallLauncher {
 
     pub async fn create_meet_now(&self, subject: &str) -> Result<String, String> {
         let session = self
-            .ready_engine()
+            .ready_session()
             .await
-            .ok_or_else(|| NOT_READY.to_owned())?
-            .session();
+            .ok_or_else(|| NOT_READY.to_owned())?;
         chatsvc::Calendar::new(&session)
             .create_meet_now(subject)
             .await
@@ -179,10 +194,9 @@ impl CallLauncher {
         draft: MeetingDraft,
     ) -> Result<chatsvc::NewEvent, String> {
         let session = self
-            .ready_engine()
+            .ready_session()
             .await
-            .ok_or_else(|| NOT_READY.to_owned())?
-            .session();
+            .ok_or_else(|| NOT_READY.to_owned())?;
         let graph = graph::Graph::new(session);
         let mut attendees = Vec::with_capacity(draft.people.len());
         for invitee in &draft.people {
@@ -210,10 +224,9 @@ impl CallLauncher {
         draft: MeetingDraft,
     ) -> Result<chatsvc::CreatedEvent, String> {
         let session = self
-            .ready_engine()
+            .ready_session()
             .await
-            .ok_or_else(|| NOT_READY.to_owned())?
-            .session();
+            .ok_or_else(|| NOT_READY.to_owned())?;
         let event = self.resolve_new_event(draft).await?;
         chatsvc::Calendar::new(&session)
             .create_event(&event)
@@ -227,10 +240,9 @@ impl CallLauncher {
         join_url: &str,
     ) -> Result<chatsvc::CreatedEvent, String> {
         let session = self
-            .ready_engine()
+            .ready_session()
             .await
-            .ok_or_else(|| NOT_READY.to_owned())?
-            .session();
+            .ok_or_else(|| NOT_READY.to_owned())?;
         chatsvc::Calendar::new(&session)
             .create_event_with_join(&event, join_url)
             .await
@@ -238,7 +250,7 @@ impl CallLauncher {
     }
 
     pub async fn time_zone_name(&self, mail: &str) -> Option<String> {
-        let session = self.engine()?.session();
+        let session = self.session.borrow().clone()?;
         graph::Graph::new(session)
             .time_zone_name(mail)
             .await
@@ -255,10 +267,9 @@ impl CallLauncher {
         comment: &str,
     ) -> Result<(), String> {
         let session = self
-            .ready_engine()
+            .ready_session()
             .await
-            .ok_or_else(|| NOT_READY.to_owned())?
-            .session();
+            .ok_or_else(|| NOT_READY.to_owned())?;
         chatsvc::Calendar::new(&session)
             .respond(event_id, ical_uid, reply, send_response, comment)
             .await
@@ -271,10 +282,9 @@ impl CallLauncher {
         ical_uid: Option<&str>,
     ) -> Result<serde_json::Value, String> {
         let session = self
-            .ready_engine()
+            .ready_session()
             .await
-            .ok_or_else(|| NOT_READY.to_owned())?
-            .session();
+            .ok_or_else(|| NOT_READY.to_owned())?;
         chatsvc::Calendar::new(&session)
             .event_details(event_id, ical_uid)
             .await
@@ -287,10 +297,9 @@ impl CallLauncher {
         ical_uid: Option<&str>,
     ) -> Result<(), String> {
         let session = self
-            .ready_engine()
+            .ready_session()
             .await
-            .ok_or_else(|| NOT_READY.to_owned())?
-            .session();
+            .ok_or_else(|| NOT_READY.to_owned())?;
         chatsvc::Calendar::new(&session)
             .delete_event(event_id, ical_uid)
             .await
@@ -303,10 +312,9 @@ impl CallLauncher {
         end: chrono::DateTime<chrono::Utc>,
     ) -> Result<Vec<chatsvc::CalendarEvent>, String> {
         let session = self
-            .ready_engine()
+            .ready_session()
             .await
-            .ok_or_else(|| NOT_READY.to_owned())?
-            .session();
+            .ok_or_else(|| NOT_READY.to_owned())?;
         chatsvc::Calendar::new(&session)
             .calendar_view(start, end)
             .await
@@ -318,7 +326,10 @@ impl CallLauncher {
         start: chrono::DateTime<chrono::Utc>,
         end: chrono::DateTime<chrono::Utc>,
     ) -> Result<Vec<chatsvc::Reminder>, String> {
-        let session = self.engine().ok_or_else(|| NOT_READY.to_owned())?.session();
+        let session = self
+            .ready_session()
+            .await
+            .ok_or_else(|| NOT_READY.to_owned())?;
         chatsvc::Calendar::new(&session)
             .reminder_view(start, end)
             .await
@@ -331,10 +342,9 @@ impl CallLauncher {
         until: chrono::DateTime<chrono::Utc>,
     ) -> Result<(), String> {
         let session = self
-            .ready_engine()
+            .ready_session()
             .await
-            .ok_or_else(|| NOT_READY.to_owned())?
-            .session();
+            .ok_or_else(|| NOT_READY.to_owned())?;
         chatsvc::Calendar::new(&session)
             .snooze_reminder(event_id, until)
             .await
@@ -343,10 +353,9 @@ impl CallLauncher {
 
     pub async fn dismiss_reminder(&self, event_id: &str) -> Result<(), String> {
         let session = self
-            .ready_engine()
+            .ready_session()
             .await
-            .ok_or_else(|| NOT_READY.to_owned())?
-            .session();
+            .ok_or_else(|| NOT_READY.to_owned())?;
         chatsvc::Calendar::new(&session)
             .dismiss_reminder(event_id)
             .await
@@ -394,6 +403,7 @@ where
 async fn start_engine(
     transport: Arc<dyn Transport>,
     sessions: Arc<OnceCell<(Session, Session)>>,
+    session_updates: watch::Sender<Option<Session>>,
     ringable: bool,
 ) -> calling::Result<(
     CallEngine,
@@ -408,6 +418,7 @@ async fn start_engine(
         })
         .await?
         .clone();
+    session_updates.send_replace(Some(session.clone()));
     let dump_dir = crate::support::call_dumps_dir();
     let config = EngineConfig {
         ringable,
