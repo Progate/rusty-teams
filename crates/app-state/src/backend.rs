@@ -546,17 +546,18 @@ async fn refresh_loop(
                 {
                     crate::diagnostics::record(format!("orgs: guest org refused: {error}"));
                     let _ = events.send(BackendEvent::GuestOrgRefused(tenant.clone()));
-                    tokio::time::sleep(CONNECT_RETRY).await;
+                    interval.reset_after(CONNECT_RETRY);
                     continue;
                 }
                 let state = classify_core_error(&error);
                 let switch = matches!(state, ConnectionState::UnsupportedAccount);
                 let wait = retry_after(&state);
+                // Let the select above wait, so a nudge can still retry sooner.
+                interval.reset_after(wait);
                 let _ = events.send(BackendEvent::Connection(state));
                 if switch {
                     refuse_consumer_token(&events).await;
                 }
-                tokio::time::sleep(wait).await;
             }
         }
     }
@@ -877,6 +878,8 @@ async fn calendar_loop(session: Session, store: Arc<Store>, events: EventSender)
             )),
         }
         if combined.is_empty() && outlook_failed && !accounts.has_google() {
+            // Do not leave the calendar empty for the full refresh interval after a failure.
+            interval.reset_after(CONNECT_RETRY);
             continue;
         }
         let home = {
@@ -907,11 +910,31 @@ async fn pins_loop(session: Session, events: EventSender) {
     interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
     loop {
         interval.tick().await;
-        if let Ok(pinned) = pins.pinned_chats().await {
-            chat_ids = pinned.chat_ids;
+        let mut failed = false;
+        match pins.pinned_chats().await {
+            Ok(pinned) => chat_ids = pinned.chat_ids,
+            Err(error) => {
+                crate::diagnostics::record(format!(
+                    "pins: chats not loaded: {}",
+                    shorten(&error.to_string())
+                ));
+                failed = true;
+            }
         }
-        if let Ok(pinned) = pins.pinned_channels().await {
-            channel_ids = pinned.channel_ids;
+        match pins.pinned_channels().await {
+            Ok(pinned) => channel_ids = pinned.channel_ids,
+            Err(error) => {
+                crate::diagnostics::record(format!(
+                    "pins: channels not loaded: {}",
+                    shorten(&error.to_string())
+                ));
+                failed = true;
+            }
+        }
+        if failed {
+            // Do not empty or freeze the favorites for the full refresh interval after a failure.
+            interval.reset_after(CONNECT_RETRY);
+            continue;
         }
         let combined = chat_ids.iter().chain(channel_ids.iter()).cloned().collect();
         if events.send(BackendEvent::Favorites(combined)).is_err() {
