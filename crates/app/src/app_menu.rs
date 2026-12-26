@@ -9,7 +9,6 @@
 //! macOS windows menu (window list, tiling items), and macOS adds its own items
 //! (Dictation, Emoji, Help search) in English, since the bundle has no localizations.
 
-use app_base::APP_NAME;
 use app_base::ui_locale::{tr, tr_with};
 use gpui_kit::component::input::{Copy, Cut, Delete, Paste, Redo, SelectAll, Undo};
 use gpui_kit::*;
@@ -20,7 +19,7 @@ use crate::settings_section::SettingsSection;
 use crate::views::actions::{COMPOSER_KEY_CONTEXT, PastePlainText};
 use crate::views::shortcuts::{OpenSettings, ZoomIn, ZoomOut, ZoomReset};
 
-/// "Rusty Teams Help" opens the project README.
+/// "Teams Simulator Help" opens the project README.
 const HELP_URL: &str = "https://github.com/danieldaeschle/rusty-teams#readme";
 
 actions!(
@@ -180,7 +179,8 @@ fn bring_all_to_front(cx: &mut App) {
 /// The menu bar in the current UI language. `updates` adds "Check for Updates…",
 /// shown only where Settings offers the same check.
 pub fn menus(updates: bool) -> Vec<Menu> {
-    let app = [("app", APP_NAME)];
+    let name = app_base::localized_app_name();
+    let app = [("app", name.as_str())];
     let mut help = vec![
         MenuItem::action(tr_with("app_menu.help", &app), OpenHelp),
         MenuItem::action(tr("app_menu.collect_support_files"), CollectSupportFiles),
@@ -192,7 +192,7 @@ pub fn menus(updates: bool) -> Vec<Menu> {
         ));
     }
     vec![
-        Menu::new(APP_NAME).items([
+        Menu::new(name.clone()).items([
             MenuItem::action(tr_with("app_menu.about", &app), AboutApp),
             MenuItem::separator(),
             MenuItem::action(tr("app_menu.settings"), OpenSettings),

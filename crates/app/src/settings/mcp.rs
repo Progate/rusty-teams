@@ -529,7 +529,7 @@ impl McpView {
         };
         let failed = matches!(status, ServerStatus::PortInUse(_) | ServerStatus::Failed(_));
         let (detail, detail_color) = match (policy.enabled, failed) {
-            (false, _) => ("Off - agents cannot reach Rusty Teams", theme::text_muted()),
+            (false, _) => ("Off - agents cannot reach Teams Simulator", theme::text_muted()),
             (true, true) => ("Could not start", theme::red_soft()),
             (true, false) => (
                 "Agents on this computer can read and write",

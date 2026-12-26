@@ -72,7 +72,8 @@ pub fn confirm(state: &Entity<AppState>, window: &mut Window, cx: &mut App) {
         return;
     }
     let state = state.clone();
-    let app = [("app", app_base::APP_NAME)];
+    let name = app_base::localized_app_name();
+    let app = [("app", name.as_str())];
     let mut description = tr_with("sign_out.body", &app);
     if state.read(cx).in_call() {
         description = format!("{description}\n\n{}", tr("sign_out.in_call"));

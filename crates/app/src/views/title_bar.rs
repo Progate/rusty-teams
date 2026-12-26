@@ -264,7 +264,7 @@ impl RenderOnce for TitleBarRow {
                     .text_size(px(13.))
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_color(theme::text())
-                    .child(app_base::APP_NAME),
+                    .child(app_base::localized_app_name()),
             )
             .children(self.account.map(account_pill))
             .children(self.mode_label.map(mode_pill));

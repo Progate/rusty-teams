@@ -45,7 +45,7 @@ impl AppIcon {
 
     pub fn label(self) -> &'static str {
         match self {
-            AppIcon::RustyTeams => "Rusty Teams",
+            AppIcon::RustyTeams => crate::APP_NAME,
             AppIcon::MicrosoftTeams => "Microsoft Teams",
         }
     }

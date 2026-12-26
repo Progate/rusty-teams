@@ -61,13 +61,19 @@ pub mod user_activity;
 pub mod version;
 pub mod zoom;
 
-pub const APP_NAME: &str = "Rusty Teams";
+pub const APP_NAME: &str = "Teams Simulator";
+
+/// `APP_NAME` in the language of the interface.
+pub fn localized_app_name() -> String {
+    ui_locale::tr("app_name")
+}
 
 /// The name the desktop shows for this instance: windows, tray, toasts, autostart.
 pub fn app_name() -> std::borrow::Cow<'static, str> {
+    let name = localized_app_name();
     match store::account::current() {
-        Some(account) => format!("{APP_NAME} ({account})").into(),
-        None => APP_NAME.into(),
+        Some(account) => format!("{name} ({account})").into(),
+        None => name.into(),
     }
 }
 

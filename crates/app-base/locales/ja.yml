@@ -31,7 +31,7 @@ common:
   quit: "終了"
 notice:
   generic_detail: "問題が発生しました: %{detail}"
-  refused_org_no_sign_in: "%{name} はサインインを求めていますが、Rusty Teams ではまだ表示できないため、ホーム組織を開いています"
+  refused_org_no_sign_in: "%{name} はサインインを求めていますが、Teams シミュレーター ではまだ表示できないため、ホーム組織を開いています"
   refused_org: "%{name} へのサインインが完了しなかったため、ホーム組織を開いています。もう一度 %{name} に切り替えて再試行してください。"
   personal_reaction_unavailable: "個人用 Teams Free ではまだ利用できません: リアクションは送信されませんでした"
   personal_delete_unavailable: "個人用 Teams Free ではまだ利用できません: メッセージは削除されませんでした"
@@ -245,7 +245,7 @@ settings:
     show_preview: "メッセージのプレビューを表示する"
   appearance:
     color_scheme: "配色"
-    color_scheme_detail: "Rusty Teams で使用する色"
+    color_scheme_detail: "Teams シミュレーター で使用する色"
     theme: "テーマ"
     theme_detail: "Teams で使用するテーマ"
     theme_follow_os: "オペレーティング システムのテーマに合わせる"
@@ -257,7 +257,7 @@ settings:
     app_icon_detail: "タイトルバー、タスクバー、トレイに表示されます"
     language:
       title: "言語"
-      detail: "Rusty Teams とコントロールの言語"
+      detail: "Teams シミュレーター とコントロールの言語"
       follow_system: "システムに合わせる"
     region:
       title: "地域"
@@ -363,8 +363,8 @@ notify:
   hide_all: "すべて非表示"
   more_waiting: "ほか %{count} 件"
 install:
-  title: "Rusty Teams をインストールしますか?"
-  body: "Rusty Teams を %{folder} に配置し、アプリケーション メニューに追加しますか?"
+  title: "Teams シミュレーター をインストールしますか?"
+  body: "Teams シミュレーター を %{folder} に配置し、アプリケーション メニューに追加しますか?"
   move: "インストール"
   not_now: "今はしない"
   dont_ask: "今後は確認しない"
@@ -374,7 +374,7 @@ install:
   menu_title: "アプリケーション メニュー"
   installed_detail: "%{folder} にインストール済み"
   other_copy_detail: "別のビルドが %{folder} にインストールされています"
-  not_installed_detail: "インストールされていません。インストールすると、Rusty Teams がアプリケーション メニューに追加されます"
+  not_installed_detail: "インストールされていません。インストールすると、Teams シミュレーター がアプリケーション メニューに追加されます"
   replace: "このビルドで置き換える"
   remove: "削除"
   ask_on_start: "起動時にインストールを確認する"
@@ -387,16 +387,16 @@ install:
   auto_updates: "アップデート"
   auto_updates_detail: "新しいリリースを確認します。インストール済みのコピーは自動的に更新され、そのほかのコピーではリリースページが開きます"
   update_available_title: "アップデートがあります"
-  update_available_body: "Rusty Teams %{version} が利用できます。現在のバージョンは %{current} です。"
+  update_available_body: "Teams シミュレーター %{version} が利用できます。現在のバージョンは %{current} です。"
   update_now: "アップデート"
   update_downloading: "%{version} をダウンロードしています... %{percent}%"
   hide: "非表示"
   update_ready_title: "アップデートの準備ができました"
-  update_ready_body: "%{version} をダウンロードしました。Rusty Teams を再起動してアップデートを完了してください。"
+  update_ready_body: "%{version} をダウンロードしました。Teams シミュレーター を再起動してアップデートを完了してください。"
   later: "後で"
   restart_now: "今すぐ再起動"
   open_release: "リリースを開く"
-  up_to_date: "Rusty Teams は最新です"
+  up_to_date: "Teams シミュレーター は最新です"
   update_failed: "アップデートの確認に失敗しました: %{detail}"
 calls:
   notice:
@@ -713,7 +713,7 @@ agents:
 auth:
   sign_in: "サインイン"
   splash:
-    starting: "Rusty Teams を起動しています"
+    starting: "Teams シミュレーター を起動しています"
     signing_in: "サインインしています"
     opening_browser: "サインイン用にブラウザーを開いています…"
     awaiting_browser: "開いたブラウザー ウィンドウで Teams にサインインしてください"
@@ -995,3 +995,4 @@ chat_view:
   leave_chat: "チャットから退出..."
   notification_mode: "チャットの通知モード"
   desktop_preference: "デスクトップ通知の設定を選択"
+app_name: "Teams シミュレーター"

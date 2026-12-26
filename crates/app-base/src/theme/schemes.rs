@@ -181,7 +181,7 @@ const LIGHT_BASE: Palette = Palette {
 
 pub const RUSTY_TEAMS: ColorScheme = ColorScheme {
     id: "rusty-teams",
-    name: "Rusty Teams",
+    name: crate::APP_NAME,
     dark: Palette {
         background: 0x0f0f10,
         surface: 0x161617,

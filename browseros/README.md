@@ -63,6 +63,10 @@ mio duplicate descriptors themselves.
 
 ## App crates
 
+The interface calls the app "Teams Simulator" ("Teams シミュレーター" in Japanese): `app_name` in
+`crates/app-base/locales/` and `localized_app_name` in `crates/app-base/src/lib.rs`. The ids and paths stay
+`rusty-teams`, because the desktop and saved settings refer to them.
+
 The Microsoft Teams logo (`crates/app/assets/icon/microsoft-teams-256.png`) is not built in on BrowserOS, and the
 app icon setting offers only the Rusty Teams icon (`crates/app-base/src/appearance.rs`).
 

@@ -30,7 +30,7 @@ common:
   quit: Quitter
 notice:
   generic_detail: "Un problème est survenu : %{detail}"
-  refused_org_no_sign_in: "%{name} demande une connexion que Rusty Teams ne peut pas encore afficher ici, votre organisation d'accueil est donc ouverte"
+  refused_org_no_sign_in: "%{name} demande une connexion que Teams Simulator ne peut pas encore afficher ici, votre organisation d'accueil est donc ouverte"
   refused_org: "La connexion à %{name} ne s'est pas terminée, votre organisation d'accueil est donc ouverte. Repassez sur %{name} pour réessayer."
 settings:
   search:
@@ -232,7 +232,7 @@ settings:
     show_preview: "Afficher l'aperçu du message"
   appearance:
     color_scheme: Jeu de couleurs
-    color_scheme_detail: Les couleurs de Rusty Teams
+    color_scheme_detail: Les couleurs de Teams Simulator
     theme: Thème
     theme_detail: Le thème de Teams
     theme_follow_os: "Suivre le thème du système d'exploitation"
@@ -244,7 +244,7 @@ settings:
     app_icon_detail: Affichée dans la barre de titre, la barre des tâches et la zone de notification
     language:
       title: Langue
-      detail: Langue de Rusty Teams et des commandes
+      detail: Langue de Teams Simulator et des commandes
       follow_system: Suivre le système
     region:
       title: Région
@@ -340,8 +340,8 @@ notify:
   join: Rejoindre
   snooze: Reporter
 install:
-  title: Installer Rusty Teams ?
-  body: "Placer Rusty Teams dans %{folder} et l'ajouter au menu des applications ?"
+  title: Installer Teams Simulator ?
+  body: "Placer Teams Simulator dans %{folder} et l'ajouter au menu des applications ?"
   move: Installer
   not_now: Pas maintenant
   dont_ask: Ne plus demander
@@ -351,7 +351,7 @@ install:
   menu_title: Menu des applications
   installed_detail: "Installé dans %{folder}"
   other_copy_detail: "Une autre version est installée dans %{folder}"
-  not_installed_detail: Non installé. Installer place Rusty Teams dans le menu des applications
+  not_installed_detail: Non installé. Installer place Teams Simulator dans le menu des applications
   replace: Remplacer par cette version
   remove: Retirer
   ask_on_start: "Demander d'installer au démarrage"
@@ -364,16 +364,16 @@ install:
   auto_updates: Mises à jour
   auto_updates_detail: Recherche les nouvelles versions. Une copie installée se met à jour elle-même ; les autres copies ouvrent la page de version
   update_available_title: Mise à jour disponible
-  update_available_body: "Rusty Teams %{version} est disponible. Vous avez %{current}."
+  update_available_body: "Teams Simulator %{version} est disponible. Vous avez %{current}."
   update_now: Mettre à jour
   update_downloading: "Téléchargement de %{version}... %{percent}%"
   hide: Masquer
   update_ready_title: Mise à jour prête
-  update_ready_body: "%{version} est téléchargé. Redémarrez Rusty Teams pour terminer la mise à jour."
+  update_ready_body: "%{version} est téléchargé. Redémarrez Teams Simulator pour terminer la mise à jour."
   later: Plus tard
   restart_now: Redémarrer maintenant
   open_release: Ouvrir la version
-  up_to_date: Rusty Teams est à jour
+  up_to_date: Teams Simulator est à jour
   update_failed: "La recherche de mises à jour a échoué : %{detail}"
 calls:
   notice:
@@ -677,7 +677,7 @@ agents:
 auth:
   sign_in: Se connecter
   splash:
-    starting: Démarrage de Rusty Teams
+    starting: Démarrage de Teams Simulator
     signing_in: Connexion
     opening_browser: Ouverture du navigateur pour la connexion…
     awaiting_browser: "Connectez-vous à Teams dans la fenêtre de navigateur qui s'est ouverte"
@@ -815,3 +815,4 @@ regional:
     pl: Pologne
     se: Suède
     us: États-Unis
+app_name: "Teams Simulator"

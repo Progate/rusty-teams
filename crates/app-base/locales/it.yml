@@ -31,7 +31,7 @@ common:
   quit: Esci
 notice:
   generic_detail: "Si è verificato un problema: %{detail}"
-  refused_org_no_sign_in: "%{name} richiede un accesso che Rusty Teams non può ancora mostrare qui, quindi è aperta l'organizzazione principale"
+  refused_org_no_sign_in: "%{name} richiede un accesso che Teams Simulator non può ancora mostrare qui, quindi è aperta l'organizzazione principale"
   refused_org: "L'accesso a %{name} non è stato completato, quindi è aperta l'organizzazione principale. Passa di nuovo a %{name} per riprovare."
   personal_reaction_unavailable: "Non ancora disponibile in Teams Free personale: reazione non inviata"
   personal_delete_unavailable: "Non ancora disponibile in Teams Free personale: messaggio non eliminato"
@@ -245,7 +245,7 @@ settings:
     show_preview: Mostra anteprima messaggio
   appearance:
     color_scheme: Combinazione di colori
-    color_scheme_detail: I colori da usare per Rusty Teams
+    color_scheme_detail: I colori da usare per Teams Simulator
     theme: Tema
     theme_detail: Il tema da usare per Teams
     theme_follow_os: Segui il tema del sistema operativo
@@ -257,7 +257,7 @@ settings:
     app_icon_detail: "Mostrata nella barra del titolo, nella barra delle applicazioni e nell'area di notifica"
     language:
       title: Lingua
-      detail: Lingua di Rusty Teams e dei controlli
+      detail: Lingua di Teams Simulator e dei controlli
       follow_system: Segui il sistema
     region:
       title: Area geografica
@@ -363,8 +363,8 @@ notify:
   hide_all: Nascondi tutto
   more_waiting: "Altri %{count} in attesa"
 install:
-  title: Installare Rusty Teams?
-  body: "Spostare Rusty Teams in %{folder} e aggiungerlo al menu delle applicazioni?"
+  title: Installare Teams Simulator?
+  body: "Spostare Teams Simulator in %{folder} e aggiungerlo al menu delle applicazioni?"
   move: Installa
   not_now: Non ora
   dont_ask: "Non chiedere più"
@@ -374,7 +374,7 @@ install:
   menu_title: Menu delle applicazioni
   installed_detail: "Installato in %{folder}"
   other_copy_detail: "Un'altra build è installata in %{folder}"
-  not_installed_detail: Non installato. Installa aggiunge Rusty Teams al menu delle applicazioni
+  not_installed_detail: Non installato. Installa aggiunge Teams Simulator al menu delle applicazioni
   replace: Sostituisci con questa build
   remove: Rimuovi
   ask_on_start: Chiedi di installare all'avvio
@@ -387,16 +387,16 @@ install:
   auto_updates: Aggiornamenti
   auto_updates_detail: Cerca nuove versioni. Una copia installata si aggiorna da sola; le altre copie aprono la pagina della versione
   update_available_title: Aggiornamento disponibile
-  update_available_body: "Rusty Teams %{version} è disponibile. Hai la versione %{current}."
+  update_available_body: "Teams Simulator %{version} è disponibile. Hai la versione %{current}."
   update_now: Aggiorna
   update_downloading: "Download di %{version} in corso... %{percent}%"
   hide: Nascondi
   update_ready_title: Aggiornamento pronto
-  update_ready_body: "%{version} è stata scaricata. Riavvia Rusty Teams per completare l'aggiornamento."
+  update_ready_body: "%{version} è stata scaricata. Riavvia Teams Simulator per completare l'aggiornamento."
   later: Più tardi
   restart_now: Riavvia ora
   open_release: Apri versione
-  up_to_date: Rusty Teams è aggiornato
+  up_to_date: Teams Simulator è aggiornato
   update_failed: "Controllo degli aggiornamenti non riuscito: %{detail}"
 calls:
   notice:
@@ -702,7 +702,7 @@ agents:
 auth:
   sign_in: Accedi
   splash:
-    starting: Avvio di Rusty Teams
+    starting: Avvio di Teams Simulator
     signing_in: Accesso in corso
     opening_browser: Apertura del browser per l'accesso…
     awaiting_browser: Accedi a Teams nella finestra del browser che si è aperta
@@ -932,3 +932,4 @@ typing:
   tooltip_one: "%{name} sta scrivendo"
   tooltip_two: "%{first} e %{second} stanno scrivendo"
   tooltip_many: Stanno scrivendo
+app_name: "Teams Simulator"
