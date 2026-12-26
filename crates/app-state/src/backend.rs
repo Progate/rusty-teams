@@ -902,6 +902,16 @@ async fn calendar_loop(session: Session, store: Arc<Store>, events: EventSender)
     }
 }
 
+/// The favorites to show once `failed` of the two reads (chats, channels) failed. One failed read
+/// must not hide what the other loaded; `None` keeps the current favorites when both failed.
+fn favorites_after(
+    failed: usize,
+    chat_ids: &[String],
+    channel_ids: &[String],
+) -> Option<Vec<String>> {
+    (failed < 2).then(|| chat_ids.iter().chain(channel_ids).cloned().collect())
+}
+
 async fn pins_loop(session: Session, events: EventSender) {
     let pins = Pins::new(&session);
     let mut chat_ids: Vec<String> = Vec::new();
@@ -910,7 +920,7 @@ async fn pins_loop(session: Session, events: EventSender) {
     interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
     loop {
         interval.tick().await;
-        let mut failed = false;
+        let mut failed = 0;
         match pins.pinned_chats().await {
             Ok(pinned) => chat_ids = pinned.chat_ids,
             Err(error) => {
@@ -918,7 +928,7 @@ async fn pins_loop(session: Session, events: EventSender) {
                     "pins: chats not loaded: {}",
                     shorten(&error.to_string())
                 ));
-                failed = true;
+                failed += 1;
             }
         }
         match pins.pinned_channels().await {
@@ -928,15 +938,16 @@ async fn pins_loop(session: Session, events: EventSender) {
                     "pins: channels not loaded: {}",
                     shorten(&error.to_string())
                 ));
-                failed = true;
+                failed += 1;
             }
         }
-        if failed {
-            // Do not empty or freeze the favorites for the full refresh interval after a failure.
+        if failed > 0 {
+            // Do not freeze the favorites for the full refresh interval after a failure.
             interval.reset_after(CONNECT_RETRY);
-            continue;
         }
-        let combined = chat_ids.iter().chain(channel_ids.iter()).cloned().collect();
+        let Some(combined) = favorites_after(failed, &chat_ids, &channel_ids) else {
+            continue;
+        };
         if events.send(BackendEvent::Favorites(combined)).is_err() {
             return;
         }
@@ -948,6 +959,21 @@ mod tests {
     use std::time::Duration;
 
     use super::*;
+
+    #[test]
+    fn one_failed_pin_read_still_shows_the_other_and_two_keep_the_current_favorites() {
+        let chats = ["chat".to_owned()];
+        let channels = ["channel".to_owned()];
+        assert_eq!(
+            favorites_after(0, &chats, &channels),
+            Some(vec!["chat".to_owned(), "channel".to_owned()])
+        );
+        assert_eq!(
+            favorites_after(1, &chats, &[]),
+            Some(vec!["chat".to_owned()])
+        );
+        assert_eq!(favorites_after(2, &[], &[]), None);
+    }
 
     #[test]
     fn a_refused_live_start_asks_for_sign_in_until_live_works_again() {

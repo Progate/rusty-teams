@@ -502,6 +502,57 @@ mod tests {
         assert_eq!(attempts.load(Ordering::SeqCst), 3);
     }
 
+    /// Reports when a request asks for the Teams tab, which it never gets.
+    #[derive(Default)]
+    struct AskedForTab(tokio::sync::Notify);
+
+    impl Transport for AskedForTab {
+        fn check(&self) -> session::BoxFuture<'_, session::Result<()>> {
+            Box::pin(async { Ok(()) })
+        }
+
+        fn open(
+            &self,
+            _: session::App,
+            _: bool,
+        ) -> session::BoxFuture<'_, session::Result<Option<session::OpenedTab>>> {
+            self.0.notify_one();
+            Box::pin(async { Ok(None) })
+        }
+
+        fn wake(&self, _: session::App) -> session::BoxFuture<'_, session::Result<()>> {
+            Box::pin(async { Ok(()) })
+        }
+
+        fn diagnose(&self) -> session::BoxFuture<'_, session::Result<session::Diagnosis>> {
+            Box::pin(async { Ok(session::Diagnosis::default()) })
+        }
+    }
+
+    #[tokio::test]
+    async fn calendar_requests_go_out_without_the_calling_engine() {
+        let transport = Arc::new(AskedForTab::default());
+        let session = Session::with_transport(transport.clone(), SessionConfig::for_app())
+            .await
+            .unwrap();
+        let launcher = CallLauncher {
+            engine: watch::channel(None).0,
+            session: watch::channel(Some(session)).0,
+            default_camera: Mutex::new(DeviceChoice::SystemDefault),
+            default_mic: Mutex::new(MicSettings::default()),
+        };
+        let now = chrono::Utc::now();
+        let request = tokio::spawn(async move {
+            launcher
+                .calendar_view(now, now + chrono::Duration::hours(1))
+                .await
+        });
+        tokio::time::timeout(Duration::from_secs(5), transport.0.notified())
+            .await
+            .expect("the request must not wait for the engine");
+        request.abort();
+    }
+
     #[tokio::test]
     async fn waiting_resolves_once_value_arrives() {
         let (sender, receiver) = watch::channel(None);
