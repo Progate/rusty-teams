@@ -50,12 +50,16 @@ struct Held {
 }
 
 impl Held {
+    /// GPUI に見せる修飾キー。⌘ は Ctrl として渡す。
+    ///
+    /// アプリは Linux として組まれ、貼り付けもコピーも `ctrl-` に割り当てられている。Mac のホストは ⌘ を ⌘ のまま
+    /// 送ってくるので、そのまま渡すと ⌘V がどの割り当てにも当たらない
     fn modifiers(&self) -> Modifiers {
         Modifiers {
-            control: self.control > 0,
+            control: self.control > 0 || self.platform > 0,
             alt: self.alt > 0,
             shift: self.shift > 0,
-            platform: self.platform > 0,
+            platform: false,
             function: false,
         }
     }
@@ -906,5 +910,22 @@ impl Drop for BrowserOsWindow {
     fn drop(&mut self) {
         // GPUI が窓を手放した。windowserver の窓は接続を閉じれば消える（接続は内側と一緒に落ちる）
         self.0.closed.set(true);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_mac_command_key_acts_as_control() {
+        let mut held = Held::default();
+        held.set(Modifier::Platform, true);
+        assert_eq!(held.modifiers(), Modifiers::control());
+        held.set(Modifier::Control, true);
+        held.set(Modifier::Platform, false);
+        assert_eq!(held.modifiers(), Modifiers::control());
+        held.set(Modifier::Control, false);
+        assert_eq!(held.modifiers(), Modifiers::default());
     }
 }

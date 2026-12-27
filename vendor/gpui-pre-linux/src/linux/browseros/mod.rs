@@ -247,7 +247,9 @@ impl BrowserOsConnection {
     pub(crate) fn write_to_clipboard(&self, item: ClipboardItem) {
         let Some(text) = item.text() else { return };
         *self.clipboard.borrow_mut() = Some(text.clone());
-        if let Some(window) = self.open().into_iter().next() {
+        // windowserver は焦点のある窓からの `clipboard-set` だけを受ける
+        let windows = self.open();
+        if let Some(window) = windows.iter().find(|window| window.is_active()).or(windows.first()) {
             window.send(&format!("clipboard-set {} {}", window.id(), encode_text(&text)));
         }
     }

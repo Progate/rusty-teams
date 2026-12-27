@@ -29,7 +29,8 @@ connection per window, a line protocol, and a shared-memory buffer the app draws
 - `renderer.rs`: GPUI's scene drawn on the CPU (a port of the wgpu backend's shaders: quads, shadows,
   underlines, glyphs, images, paths), split into row bands over rayon.
 - `atlas.rs`: the sprite atlas, kept in memory.
-- `keymap.rs`: evdev key codes to GPUI keys.
+- `keymap.rs`: evdev key codes to GPUI keys. The host's ⌘ is handed to GPUI as Ctrl (`window.rs`), since the app
+  carries the Linux key bindings.
 - `window.rs` / `mod.rs`: `PlatformWindow` and the display connection. A `WindowKind::PopUp` window (the
   notification toasts) asks for an override window and places itself. The first window watches the screen
   size. A window that draws its own title bar is undecorated and uses `move` for `start_window_move`.
